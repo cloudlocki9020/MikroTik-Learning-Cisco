@@ -1,5 +1,5 @@
 // سرویس‌ورکر: درس‌ها و صفحه‌ها بعد از اولین بازدید بدون اینترنت هم باز می‌شوند
-const V = 'mk-v29';
+const V = 'mk-v30';
 const STATIC = ['/', '/index.html', '/style.css', '/app.js', '/auth.js', '/lab.js', '/exam.js', '/admin.js', '/profile.js', '/about.js', '/feedback.js', '/icons.js', '/cats.js', '/palette.js', '/theme.js', '/onboarding.js', '/pwa.js', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
