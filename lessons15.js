@@ -107,5 +107,76 @@ module.exports = [
     { title: 'پورت access و trunk', text: 'پورت کاربر pvid=10 (access) و پورت روتر با frame-types=admit-only-vlan-tagged (trunk) تنظیم می‌شود. بعد در /interface bridge vlan باید هر VLAN و پورت‌های tagged/untagged آن را صریحاً تعریف کنید.', say: 'pvid برای access، tagged برای trunk.', cmd: '/interface bridge port add bridge=br-vlan interface=ether2 pvid=10\n/interface bridge port add bridge=br-vlan interface=ether4 frame-types=admit-only-vlan-tagged\n/interface bridge vlan add bridge=br-vlan vlan-ids=10 tagged=ether4 untagged=ether2', hop: ['sw', 'a'] },
     { title: 'بررسی', text: 'با /interface bridge vlan print و /interface bridge port print جدول VLAN و وضعیت پورت‌ها را ببینید. اگر VLANی کار نمی‌کند، اول مطمئن شوید در bridge vlan تعریف شده و پورت tagged درست است.', say: 'جدول VLAN را چک کن.', cmd: '/interface bridge vlan print\n/interface bridge port print', hop: ['sw', 'b', 'r'] }
   ],
-  quiz: [{ q: 'برای پورت متصل به روتر در حالت trunk چه تنظیمی لازم است؟', options: ['frame-types=admit-only-vlan-tagged', 'pvid=1', 'hw=no'], answer: 0, why: 'پورت trunk باید فقط فریم‌های برچسب‌دار را بپذیرد.' }] }
+  quiz: [{ q: 'برای پورت متصل به روتر در حالت trunk چه تنظیمی لازم است؟', options: ['frame-types=admit-only-vlan-tagged', 'pvid=1', 'hw=no'], answer: 0, why: 'پورت trunk باید فقط فریم‌های برچسب‌دار را بپذیرد.' }] },
+
+// ===== افزوده‌های تکمیلی MTCWE / MTCSE / MTCTCE / MTCUME =====
+{ order: 146, slug: 'mtcwe-wireless-roam', title: 'MTCWE: رومینگ و کیفیت سیگنال در چند AP', level: 'MTCWE · بخش ۴',
+  summary: 'چیدمان کانال، توان ارسال و شرایط رومینگ بین APها برای اتصال بدون قطعی.',
+  scene: { nodes: [pc('c', 'لپ‌تاپ', 70, 150), rt('ap1', 'AP-1 (کانال 1)', 250, 70), rt('ap2', 'AP-2 (کانال 6)', 250, 240), net('i', 'شبکه‌ی داخلی', 540, 150)], links: [['c', 'ap1'], ['c', 'ap2'], ['ap1', 'i'], ['ap2', 'i']] },
+  steps: [
+    { title: 'چیدمان کانال', text: 'در باند 2.4GHz فقط کانال‌های 1 و 6 و 11 بدون هم‌پوشانی‌اند. APهای مجاور را روی کانال‌های متفاوت بگذارید تا هم‌کانال نشوند؛ در 5GHz کانال‌ها بیشتر و هم‌پوشانی کمتر است و لینک‌های پرترافیک را بهتر است به 5GHz برد.', say: '1 و 6 و 11، بدون هم‌پوشانی.', cmd: '/interface wireless set wlan1 channel-width=20mhz frequency=2412\n/interface wireless monitor wlan1 once', hop: ['ap1', 'ap2'] },
+    { title: 'توان و نرخ', text: 'tx-power خیلی زیاد همیشه بهتر نیست: کلاینت با سیگنال قوی از AP دور می‌چسبد و رومینگ دیر می‌افتد. با wireless tx-power-mode و antenna-gain توان را متعادل کنید تا محدوده‌ی هر AP طبیعی باشد. نرخ‌های پایه (basic-rates) باید در همه‌ی APها یکسان باشد وگرنه کلاینت به بعضی APها وصل نمی‌شود.', say: 'توان متوسط، رومینگ روان‌تر.', cmd: '/interface wireless set wlan1 tx-power=17 antenna-gain=3', hop: ['ap1'] },
+    { title: 'بررسی اتصال', text: 'با registration-table وضعیت هر کلاینت و سیگنال آن را ببینید. سیگنال قوی‌تر از -70dBm و ccq بالا یعنی اتصال سالم. برای رومینگ سریع‌تر در کلاینت‌های حرفه‌ای از 802.11r/k/v استفاده می‌شود که در نسخه‌های تازه‌ی RouterOS هم پشتیبانی می‌شود.', say: 'سیگنال را نگاه کن، نه عدد توان.', cmd: '/interface wireless registration-table print', hop: ['c', 'ap1', 'ap2'] }
+  ],
+  quiz: [{ q: 'کدام کانال‌های 2.4GHz هم‌پوشانی ندارند؟', options: ['1، 6 و 11', '1، 2 و 3', '2، 7 و 12'], answer: 0, why: 'هر کانال 20MHz پهنا دارد و فاصله‌ی کانال‌ها 5MHz است.' }] },
+
+{ order: 147, slug: 'mtcwe-wireless-bridge-client', title: 'MTCWE: کلاینت وایرلس و Bridge بین لینک و LAN', level: 'MTCWE · بخش ۵',
+  summary: 'یک رادیو به‌عنوان station وصل می‌شود و با bridge به LAN محلی پل می‌زند.',
+  scene: { nodes: [rt('ap', 'AP مرکزی', 90, 150), rt('st', 'Station (شعبه)', 340, 150), pc('lan', 'LAN شعبه', 560, 150)], links: [['ap', 'st'], ['st', 'lan']] },
+  steps: [
+    { title: 'Station', text: 'رادیوی شعبه را mode=station می‌گذارید و SSID و پروفایل امنیتی همان AP مرکزی را می‌دهد. با wireless registration-table می‌بینید که به AP وصل شده است. اگر SSID پنهان است، connect-list را با ssid و security-profile تعریف کنید.', say: 'station یعنی کلاینت.', cmd: '/interface wireless set wlan1 mode=station ssid=MikroLAN security-profile=lan-sec\n/interface wireless registration-table print', hop: ['ap', 'st'] },
+    { title: 'پل زدن با Bridge', text: 'برای اینکه دستگاه‌های LAN شعبه از لینک وایرلس استفاده کنند، wlan1 و ether2 را در یک bridge می‌گذارید. توجه کنید که در این حالت آدرس IP به bridge می‌دهید نه به wlan1، وگرنه پل درست کار نمی‌کند.', say: 'IP روی bridge، نه روی wlan1.', cmd: '/interface bridge add name=br-wifi\n/interface bridge port add bridge=br-wifi interface=wlan1\n/interface bridge port add bridge=br-wifi interface=ether2\n/ip address add address=192.168.20.2/24 interface=br-wifi', hop: ['st', 'lan'] },
+    { title: 'بررسی', text: 'با /interface bridge host print جدول MAC و با /ping آدرس AP مرکزی، اتصال لایه ۲ و ۳ را بررسی کنید. اگر پینگ نمی‌آید، اول مطمئن شوید IP را از wlan1 برداشته‌اید و روی bridge گذاشته‌اید.', say: 'لایه ۲ سالم است؟', cmd: '/interface bridge host print\n/ping 192.168.20.1 count=3', hop: ['st', 'ap'] }
+  ],
+  quiz: [{ q: 'در پیکربندی bridge با وایرلس، آدرس IP را کجا می‌گذاریم؟', options: ['روی wlan1', 'روی bridge', 'روی ether2'], answer: 1, why: 'با IP روی bridge، هر دو اینترفیس عضو آن یک سگمنت می‌شوند.' }] },
+
+{ order: 148, slug: 'mtcse-firewall-hardening', title: 'MTCSE: سخت‌سازی فایروال با Address List و Connection State', level: 'MTCSE · بخش ۳',
+  summary: 'ترتیب قانون‌ها، stateful filtering و لیست‌های آدرس برای کنترل دقیق ورودی.',
+  scene: { nodes: [net('w', 'اینترنت', 80, 150), rt('r', 'روتر مرزی', 330, 150), pc('m', 'مدیر', 560, 150)], links: [['w', 'r'], ['r', 'm']] },
+  steps: [
+    { title: 'ترتیب قانون‌ها', text: 'فایروال RouterOS قانون‌ها را از بالا به پایین می‌سنجد و اولین تطابق برنده است؛ پس قانون‌های اجازه باید قبل از drop بیایند. ساختار رایج chain=input: اجازه‌ی established/related، اجازه‌ی ICMP، اجازه‌ی مدیریت از LAN، و در آخر drop از WAN.', say: 'بالا allow، پایین drop.', cmd: '/ip firewall filter add chain=input connection-state=established,related action=accept\n/ip firewall filter add chain=input connection-state=invalid action=drop\n/ip firewall filter add chain=input protocol=icmp action=accept comment="ICMP"\n/ip firewall filter add chain=input in-interface=ether1 action=drop comment="WAN-DROP"', hop: ['w', 'r'] },
+    { title: 'لیست آدرس مدیریت', text: 'به‌جای نوشتن آدرس در چند قانون، یک address-list بسازید (مثلاً mgmt) و در قانون از src-address-list استفاده کنید. اضافه کردن IP جدید بعداً فقط یک خط به لیست است. برای بستن مهاجم هم می‌توان از add-src-to-address-list استفاده کرد.', say: 'یک لیست، چند قانون.', cmd: '/ip firewall address-list add list=mgmt address=192.168.10.0/24\n/ip firewall filter add chain=input src-address-list=mgmt action=accept comment="MGMT"', hop: ['r', 'm'] },
+    { title: 'بررسی', text: 'با /ip firewall filter print stats شمارنده‌ها را ببینید: اگر قانون WAN-DROP شمارنده‌ی صفر دارد یعنی ترافیک از آن رد نمی‌شود. با /ip firewall connection print اتصال‌های فعال و با /log print تلاش‌های بسته‌شده را بررسی کنید.', say: 'شمارنده‌ها را نگاه کن.', cmd: '/ip firewall filter print stats\n/ip firewall connection print', hop: ['r', 'w'] }
+  ],
+  quiz: [{ q: 'ترتیب قانون‌ها در فایروال RouterOS چطور اعمال می‌شود؟', options: ['اولین تطابق برنده است، از بالا به پایین', 'قانون‌ها هم‌زمان اجرا می‌شوند', 'آخرین تطابق برنده است'], answer: 0, why: 'به همین دلیل قانون‌های allow باید قبل از drop بیایند.' }] },
+
+{ order: 149, slug: 'mtcse-vpn-security', title: 'MTCSE: امن‌سازی VPN و مدیریت کلیدها', level: 'MTCSE · بخش ۴',
+  summary: 'WireGuard در برابر L2TP/IPsec، مدیریت کلیدها و محدود کردن دسترسی تونل.',
+  scene: { nodes: [pc('c', 'کاربر دورکار', 80, 150), net('w', 'اینترنت', 300, 150), rt('r', 'روتر شرکت', 540, 150)], links: [['c', 'w'], ['w', 'r']] },
+  steps: [
+    { title: 'انتخاب پروتکل', text: 'WireGuard سریع‌تر، ساده‌تر و کم‌مصرف‌تر از L2TP/IPsec است و کلیدهایش با Curve25519 ساخته می‌شود؛ برای وصل کردن شعبه‌ها و کاربران دورکار انتخاب اول است. L2TP/IPsec برای سازگاری با ویندوزهای قدیمی یا کلاینت‌های دیگر کاربرد دارد.', say: 'WireGuard اول، L2TP برای سازگاری.', cmd: '/interface wireguard add name=wg0 listen-port=13231 private-key="<کلید-خصوصی-روتر>"', hop: ['r', 'w'] },
+    { title: 'کلیدها و peer', text: 'هر طرف یک جفت کلید دارد. کلید خصوصی را هیچ‌وقت به کسی ندهید و فقط کلید عمومی peer را در تنظیمات وارد کنید. با allowed-address محدوده‌ی دقیق شبکه‌ی آن peer را تعیین کنید تا نتواند به بقیه‌ی شبکه برسد.', say: 'فقط کلید عمومی را می‌دهیم.', cmd: '/interface wireguard peers add interface=wg0 public-key="<کلید-عمومی-کاربر>" allowed-address=10.10.10.2/32', hop: ['r'] },
+    { title: 'محدود کردن دسترسی تونل', text: 'بعد از وصل شدن تونل، دسترسی peer را در فایروال محدود کنید: به‌جای اجازه‌ی کامل، فقط به سرویس مورد نیاز (مثلاً یک سرور داخلی) اجازه بدهید و بقیه را drop کنید. آدرس تونل را در یک address-list بگذارید تا قوانین خوانا باشند.', say: 'تونل وصل شد، ولی همه‌جا نه.', cmd: '/ip firewall address-list add list=vpn-clients address=10.10.10.0/24\n/ip firewall filter add chain=forward src-address-list=vpn-clients dst-address=192.168.10.20 action=accept\n/ip firewall filter add chain=forward src-address-list=vpn-clients action=drop', hop: ['r', 'c'] }
+  ],
+  quiz: [{ q: 'کدام کلید را برای peer دیگر ارسال می‌کنیم؟', options: ['کلید خصوصی', 'کلید عمومی', 'هر دو'], answer: 1, why: 'کلید خصوصی هرگز نباید از دستگاه بیرون برود.' }] },
+
+{ order: 150, slug: 'mtctce-pcc-load-balance', title: 'MTCTCE: توزیع بار با PCC روی دو ISP', level: 'MTCTCE · بخش ۳',
+  summary: 'connection-mark با PCC و route-mark برای پخش ترافیک بین دو لینک.',
+  scene: { nodes: [pc('u', 'کاربران', 80, 160), rt('r', 'روتر', 330, 160), net('isp1', 'ISP-1', 560, 80), net('isp2', 'ISP-2', 560, 240)], links: [['u', 'r'], ['r', 'isp1'], ['r', 'isp2']] },
+  steps: [
+    { title: 'PCC چیست', text: 'PCC (Per Connection Classifier) هر اتصال جدید را بر اساس ترکیبی از آدرس و پورت (مثلاً src-address و dst-address) هش می‌کند و به یکی از لینک‌ها می‌فرستد. نکته‌ی مهم: PCC باید روی هر دو جهت (prerouting و output) و با همان پارامترها باشد وگرنه اتصال برمی‌گردد و قطع می‌شود.', say: 'یک اتصال، یک لینک.', cmd: '/ip firewall mangle add chain=prerouting in-interface=bridge dst-address-type=!local per-connection-classifier=both-addresses:2/0 action=mark-connection new-connection-mark=isp1-conn\n/ip firewall mangle add chain=prerouting in-interface=bridge dst-address-type=!local per-connection-classifier=both-addresses:2/1 action=mark-connection new-connection-mark=isp2-conn', hop: ['r', 'u'] },
+    { title: 'route-mark و مسیرها', text: 'برای هر connection-mark یک packet-mark بسازید و در جدول مسیر، دو مسیر پیش‌فرض با routing-mark و gateway جداگانه بسازید. بدون route-mark، روتر همه را از مسیر پیش‌فرض اصلی می‌فرستد.', say: 'علامت اتصال → مسیر.', cmd: '/ip firewall mangle add chain=prerouting connection-mark=isp1-conn action=mark-routing new-routing-mark=to-isp1\n/ip route add dst-address=0.0.0.0/0 gateway=192.168.1.1 routing-mark=to-isp1', hop: ['r', 'isp1'] },
+    { title: 'بررسی و NAT', text: 'باید برای هر دو لینک masquerade جدا داشته باشید وگرنه NAT با آدرس اشتباه انجام می‌شود. با /ip firewall connection print و /ip route print ببینید اتصال‌ها روی کدام لینک هستند. اگر یک لینک قطع شد، PCC به‌تنهایی failover نمی‌دهد و باید با netwatch یا routing rule مسیر جایگزین تعریف کنید.', say: 'دو لینک، دو NAT.', cmd: '/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade\n/ip firewall nat add chain=srcnat out-interface=ether2 action=masquerade\n/ip firewall connection print', hop: ['isp2', 'r'] }
+  ],
+  quiz: [{ q: 'اگر PCC فقط در یک جهت از دو جهت ترافیک اعمال شود چه می‌شود؟', options: ['اتصال‌ها برمی‌گردند و قطع می‌شوند', 'هیچ مشکلی پیش نمی‌آید', 'فقط سرعت کم می‌شود'], answer: 0, why: 'بسته‌های برگشتی باید از همان مسیری برگردند که رفتند.' }] },
+
+{ order: 151, slug: 'mtctce-queue-simple-limit', title: 'MTCTCE: محدود کردن کاربران با Queue Simple', level: 'MTCTCE · بخش ۴',
+  summary: 'ساخت صف ساده با target، max-limit و time محدودیت ساعتی.',
+  scene: { nodes: [pc('u', 'کاربران', 80, 80), pc('v', 'کاربر VIP', 80, 240), rt('r', 'روتر', 330, 160), net('w', 'اینترنت', 560, 160)], links: [['u', 'r'], ['v', 'r'], ['r', 'w']] },
+  steps: [
+    { title: 'Queue Simple', text: 'queue simple ساده‌ترین راه محدود کردن یک یا چند آدرس است: target آدرس‌های مورد نظر و max-limit سقف سرعت (download/upload). برای یک کاربر واحد کافی است و اول از این استفاده کنید، نه queue tree.', say: 'ساده‌ترین راه برای محدود کردن یک کاربر.', cmd: '/queue simple add name=limit-192.168.10.50 target=192.168.10.50/32 max-limit=2M/2M', hop: ['r', 'u'] },
+    { title: 'محدودیت زمانی', text: 'با پارامتر time می‌توانید صف را فقط در ساعات مشخص فعال کنید (مثلاً ساعات کاری) و با limit-at حداقل سرعت تضمین‌شده بدهید. صف‌های simple به ترتیب اولویت (و سپس ترتیب) اعمال می‌شوند.', say: 'صف فقط در ساعات مشخص.', cmd: '/queue simple add name=work-hours target=192.168.10.0/24 max-limit=4M/1M time=8h-18h,mon,tue,wed,thu,fri', hop: ['r'] },
+    { title: 'بررسی', text: 'با /queue simple print stats و /queue simple monitor ببینید هر صف چقدر ترافیک می‌برد. اگر صفی صفر است، آدرس target یا اینترفیس درست نیست؛ در RouterOS ۷ صف‌ها روی bridge و VLAN هم کار می‌کنند اما نیاز به تنظیم درست اینترفیس دارند.', say: 'آمار صف را نگاه کن.', cmd: '/queue simple print stats', hop: ['r', 'w'] }
+  ],
+  quiz: [{ q: 'max-limit=2M/2M در queue simple چه معنایی دارد؟', options: ['حداکثر ۲ مگابیت برای دانلود و ۲ مگابیت برای آپلود', '۲ مگابایت در ثانیه برای هر کاربر', '۲ اتصال هم‌زمان'], answer: 0, why: 'ترتیب مقدارها download/upload است.' }] },
+
+{ order: 152, slug: 'mtcume-hotspot-profiles', title: 'MTCUME: پروفایل‌های Hotspot و محدودیت مصرف', level: 'MTCUME · بخش ۲',
+  summary: 'ساخت پروفایل Hotspot با نرخ، مدت و حجم، و اتصال آن به کاربران.',
+  scene: { nodes: [pc('g', 'مهمان', 80, 150), rt('r', 'روتر (Hotspot)', 330, 150), net('i', 'اینترنت', 560, 150)], links: [['g', 'r'], ['r', 'i']] },
+  steps: [
+    { title: 'پروفایل Hotspot', text: 'پروفایل Hotspot تعیین می‌کند کاربر چه محدودیتی داشته باشد: rate-limit سرعت، session-timeout مدت هر نشست، shared-users تعداد دستگاه هم‌زمان و on-login اسکریپت اجرا در زمان ورود. پروفایل پیش‌فرض برای همه‌ی کاربران بدون پروفایل است.', say: 'پروفایل، قوانین مهمان است.', cmd: '/ip hotspot profile add name=guest-1h rate-limit=2M/2M session-timeout=1h shared-users=1', hop: ['r'] },
+    { title: 'کاربر با پروفایل', text: 'کاربر را با پروفایل بسازید و برای حساب‌های موقت از /ip hotspot user add استفاده کنید. اگر سیستم User Manager فعال باشد، کاربران از آنجا می‌آیند؛ در غیر این صورت همین کاربران محلی کافی‌اند.', say: 'کاربر + پروفایل.', cmd: '/ip hotspot user add name=guest1 password=Guest1234 profile=guest-1h\n/ip hotspot user print', hop: ['r', 'g'] },
+    { title: 'بررسی نشست‌ها', text: 'با /ip hotspot active print ببینید چه کسی وصل است و چقدر مصرف کرده؛ با /ip hotspot host print دستگاه‌های شناسایی‌شده را ببینید. برای قطع کاربر از /ip hotspot active remove شماره‌ی نشست استفاده کنید.', say: 'کی وصل است و چقدر مصرف کرد؟', cmd: '/ip hotspot active print\n/ip hotspot host print', hop: ['r', 'i'] }
+  ],
+  quiz: [{ q: 'session-timeout در پروفایل Hotspot چه می‌کند؟', options: ['مدت هر نشست کاربر را محدود می‌کند', 'سرعت را محدود می‌کند', 'تعداد کاربران را محدود می‌کند'], answer: 0, why: 'shared-users تعداد دستگاه هم‌زمان را کنترل می‌کند.' }] }
 ];
