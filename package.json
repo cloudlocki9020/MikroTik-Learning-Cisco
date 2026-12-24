@@ -1,0 +1,16 @@
+{
+  "name": "mikrotik-academy",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check-data.js",
+    "smoke": "node scripts/smoke-test.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.5.0"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.9.14"
+  }
+}
