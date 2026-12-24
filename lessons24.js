@@ -1,0 +1,94 @@
+// ===== سرفصل‌های جاافتاده MTCNA (طبق Outline رسمی میکروتیک) =====
+const R = (id, label, x, y, type) => ({ id, label, x, y, type: type || 'router' });
+const P = (id, label, x, y) => ({ id, label, x, y, type: 'pc' });
+const CL = (id, label, x, y) => ({ id, label, x, y, type: 'cloud' });
+
+module.exports = [
+{ order: 196, slug: 'mtcna-packet-flow', title: 'Packet Flow: مسیر بسته در RouterOS', level: 'MTCNA · سرفصل ۱',
+  summary: 'Packet Flow Diagram، ترتیب chainها (prerouting، input، forward، output، postrouting) و اینکه FastTrack چطور آن را کوتاه می‌کند.',
+  scene: { nodes: [P('u', 'کاربر', 90, 150), R('r', 'روتر', 330, 150), CL('i', 'اینترنت', 580, 150)], links: [['u', 'r'], ['r', 'i']] },
+  steps: [
+    { title: 'چرا Packet Flow مهم است', text: 'هر بسته‌ای که به روتر می‌رسد یک مسیر مشخص را طی می‌کند و در هر مرحله یک زنجیره (chain) از قوانین فایروال و mangle روی آن اعمال می‌شود. اگر ترتیب را ندانید، قانونی که در جای اشتباه نوشته‌اید هرگز کار نمی‌کند. ترتیب کلی: interface in ← prerouting ← تصمیم مسیر (local یا forward) ← input/output/forward ← postrouting ← interface out.', say: 'هر بسته مسیر مشخصی دارد.', cmd: '/ip firewall mangle print', hop: ['r', 'u'] },
+    { title: 'chainها و تصمیم مسیر', text: 'بسته‌ای که مقصدش خود روتر است به chain=input می‌رود؛ بسته‌ای که از روتر عبور می‌کند به chain=forward؛ بسته‌ای که خود روتر می‌سازد به chain=output. در prerouting هنوز تصمیم مسیر گرفته نشده (پس می‌شود با routing-mark مسیر را عوض کرد)، ولی در postrouting مسیر قطعی است و می‌شود src-nat زد.', say: 'prerouting قبل از تصمیم مسیر، postrouting بعد از آن.', cmd: '/ip firewall filter print', hop: ['r', 'i'] },
+    { title: 'FastTrack و Fast Path', text: 'وقتی اتصالی FastTrack شود، بسته‌های بعدی همان اتصال از فایروال و mangle عبور نمی‌کنند و مستقیم فوروارد می‌شوند؛ این کار CPU را خیلی کم می‌کند. هزینه‌اش این است که آن اتصال دیگر وارد صف (queue) یا mangle نمی‌شود. پس قانون FastTrack را بعد از قوانین مهم و فقط برای ترافیک عادی بگذارید و هیچ‌وقت اتصالی که باید در Queue باشد را FastTrack نکنید.', say: 'FastTrack سرعت می‌دهد ولی Queue را دور می‌زند.', cmd: '/ip firewall filter add chain=forward action=fasttrack-connection connection-state=established,related', hop: ['r', 'u'] },
+    { title: 'Connection Tracking', text: 'روتر وضعیت اتصال‌ها را در جدول connection tracking نگه می‌دارد: new، established، related، invalid، untracked. قاعده‌ی طلایی: در ابتدای chain=input و forward، اتصال‌های established و related را accept کنید تا بقیه‌ی قوانین روی آن‌ها اجرا نشود. «/ip firewall connection print» جدول فعلی را نشان می‌دهد و «untracked» برای ترافیکی است که با raw از tracking خارج شده.', say: 'اول established,related را accept کن.', cmd: '/ip firewall connection print', hop: ['r', 'i'] }
+  ],
+  quiz: [{ q: 'بسته‌ای که از روتر عبور می‌کند (مقصدش روتر نیست) از کدام chain می‌گذرد؟', options: ['forward', 'input', 'output'], answer: 0, why: 'input برای ترافیک رو به خود روتر است.' }] },
+
+{ order: 197, slug: 'mtcna-device-mode', title: 'Device-mode، Safe Mode و قفل‌های امنیتی RouterOS', level: 'MTCNA · سرفصل ۲',
+  summary: 'Device-mode (محدود کردن قابلیت‌ها)، Safe Mode (بازگشت خودکار تنظیمات)، Reset و Netinstall، و مدیریت دسترسی‌های خطرناک.',
+  scene: { nodes: [P('m', 'مدیر', 90, 150), R('r', 'روتر', 330, 150)], links: [['m', 'r']] },
+  steps: [
+    { title: 'Device-mode چیست', text: 'از RouterOS v7 ویژگی device-mode اضافه شد که بعضی قابلیت‌های خطرناک مثل container، روتر بودن، sniffer و... را محدود می‌کند تا اگر روتر به دست مهاجم افتاد یا کسی ناآگاهانه پیکربندی را عوض کرد، آسیب کمتری بزند. حالت پیش‌فرض محدود است و برای فعال کردن قابلیت‌های خاص باید با دسترسی فیزیکی (reset دکمه) آن را تغییر داد.', say: 'device-mode جلوی سوءاستفاده را می‌گیرد.', cmd: '/system device-mode print', hop: ['r', 'm'] },
+    { title: 'Safe Mode', text: 'اگر تنظیمی را اشتباه بزنید و اتصال شما قطع شود، دیگر نمی‌توانید برگردید. Safe Mode (کلید Ctrl+X در ترمینال یا دکمه در WinBox) کاری می‌کند که اگر در چند ثانیه بعد از تغییر، اتصال شما قطع شد و دوباره وصل نشد، روتر خودش تنظیمات را به حالت قبل برگرداند. برای هر تغییر حساس روی روتر از راه دور، اول Safe Mode را روشن کنید.', say: 'Ctrl+X = بیمه‌ی تغییرات.', cmd: '/system safe-mode', hop: ['r', 'm'] },
+    { title: 'Reset و Netinstall', text: '«/system reset-configuration» روتر را به حالت کارخانه برمی‌گرداند (با گزینه‌های keep-users و no-defaults). اگر سیستم‌عامل خراب شود یا روتر بوت نشود، Netinstall از روی کامپیوتر، RouterOS را دوباره نصب می‌کند. قبل از هر دو کار بکاپ بگیرید: «/system backup save name=before-reset».', say: 'Reset و Netinstall = دو راه بازگشت.', cmd: '/system backup save name=before-reset', hop: ['r', 'm'] },
+    { title: 'دسترسی‌های خطرناک را ببندید', text: 'در RouterOS بعضی امکانات هستند که به‌صورت پیش‌فرض بازند: MAC-Telnet، MAC-Winbox، RoMON، SMB، WWW، Telnet، FTP. هر کدام را استفاده نمی‌کنید خاموش کنید: «/ip service disable telnet,ftp,www,api» و «/tool mac-server set allowed-interface-list=none». برای SSH هم «/ip ssh set always-allow-password-login=no» تا فقط با کلید وصل شوید.', say: 'سرویس‌های بی‌استفاده را خاموش کن.', cmd: '/ip service print', hop: ['r', 'm'] }
+  ],
+  quiz: [{ q: 'Safe Mode در RouterOS چه کاری انجام می‌دهد؟', options: ['اگر اتصال بعد از تغییر قطع شد، تنظیمات را خودکار برمی‌گرداند', 'روتر را خاموش می‌کند', 'رمز را عوض می‌کند'], answer: 0, why: 'با Ctrl+X در ترمینال فعال می‌شود.' }] },
+
+{ order: 198, slug: 'mtcna-ro-mon', title: 'MAC-Telnet، MAC-Winbox و RoMON', level: 'MTCNA · سرفصل ۳',
+  summary: 'دسترسی به روتر از لایه ۲ وقتی IP ندارید، و RoMON برای مدیریت چند روتر از طریق یک روتر.',
+  scene: { nodes: [P('m', 'مدیر', 90, 80), R('r1', 'R1', 330, 80), R('r2', 'R2', 580, 80), R('r3', 'R3', 580, 220)], links: [['m', 'r1'], ['r1', 'r2'], ['r2', 'r3']] },
+  steps: [
+    { title: 'دسترسی لایه ۲', text: 'وقتی روتری IP ندارد یا IP اشتباه گرفته، از Winbox می‌شود با MAC آدرس وصل شد (تب Neighbors). همین کار در ترمینال با MAC-Telnet انجام می‌شود. MAC-Telnet و MAC-Winbox از لایه ۲ کار می‌کنند و به IP نیازی ندارند. این قابلیت برای بازیابی عالی است ولی از نظر امنیتی باید محدود شود.', say: 'با MAC حتی بدون IP می‌شود وصل شد.', cmd: '/tool mac-telnet 00:11:22:33:44:55', hop: ['m', 'r1'] },
+    { title: 'محدود کردن MAC-server', text: 'به‌صورت پیش‌فرض MAC-Telnet و MAC-Winbox روی همه‌ی اینترفیس‌ها باز است. آن را به یک اینترفیس امن محدود کنید: «/tool mac-server set allowed-interface-list=LAN» و برای MAC-Winbox هم «/tool mac-server mac-winbox set allowed-interface-list=LAN». لیست interface-list را هم باید تعریف کرده باشید.', say: 'MAC-server را به LAN محدود کن.', cmd: '/tool mac-server set allowed-interface-list=LAN', hop: ['r1', 'r2'] },
+    { title: 'RoMON چیست', text: 'RoMON (Router Management Overlay Network) یک پروتکل لایه ۲ است که اجازه می‌دهد از یک روتر (که به آن وصل هستید) به روترهای دیگر همان لایه ۲ وصل شوید، حتی اگر IP نداشته باشند یا مسیر نداشته باشند. روی هر روتر باید RoMON را فعال کنید: «/tool romon set enabled=yes» و سپس در Winbox با دکمه‌ی RoMON به بقیه وصل می‌شوید.', say: 'RoMON = مدیریت چند روتر از یک نقطه.', cmd: '/tool romon set enabled=yes', hop: ['r1', 'r3'] },
+    { title: 'امنیت RoMON', text: 'RoMON از لایه ۲ کار می‌کند پس هر کسی که به همان سوئیچ/لایه ۲ دسترسی داشته باشد می‌تواند آن را ببیند. حتماً رمز بگذارید («/tool romon set secrets=MySecret123») و آن را فقط روی اینترفیس‌های مدیریتی فعال کنید. برای شبکه‌های بزرگ RoMON می‌تواند جایگزین دسترسی تک‌تک به روترها شود.', say: 'RoMON بدون رمز = در باز.', cmd: '/tool romon print', hop: ['r3', 'r1'] }
+  ],
+  quiz: [{ q: 'MAC-Telnet برای چه کاری استفاده می‌شود؟', options: ['دسترسی به روتر از لایه ۲ بدون نیاز به IP', 'رمزنگاری ترافیک', 'مسیریابی'], answer: 0, why: 'برای بازیابی روتری که IP ندارد مفید است.' }] },
+
+{ order: 199, slug: 'mtcna-wireless-wps-acl', title: 'وایرلس: Access List، Client Isolation و WPS', level: 'MTCNA · سرفصل ۴',
+  summary: 'کنترل دسترسی وایرلس با Access List، جداسازی کلاینت‌ها، و خطر WPS.',
+  scene: { nodes: [P('c', 'کاربر', 90, 150), R('ap', 'AP', 330, 150), P('a', 'مهاجم', 580, 150)], links: [['c', 'ap'], ['a', 'ap']] },
+  steps: [
+    { title: 'Access List', text: 'Access List در وایرلس مثل ACL است: می‌توانید MAC خاصی را allow یا reject کنید. یک کاربرد مهم: AP را طوری تنظیم کنید که فقط MACهای مجاز وصل شوند (پیش‌فرض reject و سپس MACهای مجاز را allow). این کار جلوی کلاینت‌های ناخواسته را می‌گیرد، ولی MAC Spoofing را نمی‌بندد، پس جای رمز قوی را نمی‌گیرد.', say: 'Access List = فیلتر MAC.', cmd: '/interface wireless access-list add mac-address=00:11:22:33:44:55 interface=wlan1', hop: ['ap', 'c'] },
+    { title: 'Client Isolation', text: 'در شبکه‌ی مهمان یا وای‌فای عمومی، کلاینت‌ها نباید بتوانند همدیگر را ببینند. با Client Isolation، ترافیک بین کلاینت‌های همان AP بسته می‌شود و فقط به gateway می‌رسند. در MikroTik: «default-forwarding=no» در پروفایل یا «client-isolation=yes».', say: 'کلاینت‌ها همدیگر را نبینند.', cmd: '/interface wireless set wlan1 default-forwarding=no', hop: ['ap', 'a'] },
+    { title: 'WPS و خطرش', text: 'WPS (Wi-Fi Protected Setup) با یک PIN هشت‌رقمی اتصال را ساده می‌کند، ولی همان PIN در حمله‌ی WPS Crack (مثل Reaver) قابل حدس است و در چند ساعت رمز وای‌فای لو می‌رود. اگر لازم نیست، خاموشش کنید: «/interface wireless set wlan1 wps-mode=disabled».', say: 'WPS را خاموش کن.', cmd: '/interface wireless set wlan1 wps-mode=disabled', hop: ['ap', 'a'] },
+    { title: 'امنیت WPA3 و PMF', text: 'WPA3-PSK امنیت بیشتری دارد (SAE) و جلوی حمله‌ی آفلاین را می‌گیرد. برای WPA2 هم Management Protection (PMF) را required کنید تا Deauth جعلی کار نکند: «/interface wireless security-profiles set default management-protection=required». ترکیب WPA2/WPA3 هم پشتیبانی می‌شود ولی بهترین حالت WPA3 تنهاست اگر همه‌ی کلاینت‌ها پشتیبانی کنند.', say: 'WPA3 یا PMF اجباری.', cmd: '/interface wireless security-profiles print', hop: ['ap', 'c'] }
+  ],
+  quiz: [{ q: 'WPS چرا خطرناک است؟', options: ['PIN هشت‌رقمی آن قابل حدس زدن است', 'سرعت را کم می‌کند', 'با WPA3 کار نمی‌کند'], answer: 0, why: 'ابزارهایی مثل Reaver همین PIN را حمله می‌کنند.' }] },
+
+{ order: 200, slug: 'mtcna-wireless-80211ax', title: 'وایرلس: 802.11ax و be، باندها و توان', level: 'MTCNA · سرفصل ۵',
+  summary: 'تفاوت نسل‌های Wi-Fi، باندهای ۲.۴ و ۵ و ۶ گیگاهرتز، کانال‌ها، TX Power، RX Sensitivity و مقررات کشور.',
+  scene: { nodes: [P('c', 'کلاینت', 90, 150), R('ap', 'AP', 330, 150)], links: [['c', 'ap']] },
+  steps: [
+    { title: 'نسل‌های Wi-Fi', text: '802.11a/b/g نسل‌های قدیمی، 802.11n (Wi-Fi 4) روی ۲.۴ و ۵ گیگاهرتز، 802.11ac (Wi-Fi 5) فقط ۵ گیگاهرتز، 802.11ax (Wi-Fi 6) روی ۲.۴ و ۵ و ۶ گیگاهرتز و 802.11be (Wi-Fi 7) نسل جدید با پهنای باند بیشتر. RouterOS v7 از ax پشتیبانی می‌کند و در برخی دستگاه‌ها be هم اضافه شده. هر نسل بالاتر، سرعت و تعداد کلاینت هم‌زمان بیشتری می‌دهد.', say: 'Wi-Fi 6 = 802.11ax.', cmd: '/interface wireless print', hop: ['ap', 'c'] },
+    { title: 'باند و کانال', text: 'در ۲.۴ گیگاهرتز فقط ۳ کانال غیرهمپوشان داریم: ۱، ۶ و ۱۱ (هر کدام ۲۰ مگاهرتز). در ۵ گیگاهرتز کانال‌های بیشتری هست و می‌شود پهنای ۴۰/۸۰ مگاهرتز استفاده کرد. کانال ۶ گیگاهرتز فقط در Wi-Fi 6E/7 است. انتخاب کانال درست مهم‌ترین عامل کیفیت در شبکه‌های شلوغ است.', say: '۲.۴ گیگ = ۱، ۶، ۱۱.', cmd: '/interface wireless scan wlan1', hop: ['ap', 'c'] },
+    { title: 'توان و حساسیت', text: 'TX Power (توان ارسال) و RX Sensitivity (حساسیت دریافت) تعیین می‌کنند چقدر برد دارید. توان زیاد، تداخل و مشکل «کلاینت دور را می‌بیند ولی نمی‌تواند جواب بدهد» می‌سازد. قانون کلی: توان را طوری تنظیم کنید که AP و کلاینت تقریباً هم‌توان باشند. همچنین تنظیمات کشور (country) باید درست باشد چون قانون فرکانس و توان در هر کشور فرق دارد.', say: 'توان زیاد همیشه بهتر نیست.', cmd: '/interface wireless set wlan1 tx-power-mode=all-rates-fixed', hop: ['ap', 'c'] },
+    { title: 'چند آنتن و زنجیره', text: 'دستگاه‌های MIMO چند زنجیره‌ی ارسال/دریافت دارند (مثلاً 2x2 یا 4x4) و هر زنجیره سرعت را بیشتر می‌کند. در RouterOS تعداد آنتن و زنجیره‌ها را می‌بینید و می‌توانید زنجیره‌های خاص را فعال/غیرفعال کنید. برای لینک‌های طولانی، دقت کنید که تعداد زنجیره‌های دو طرف هم‌خوانی داشته باشد.', say: 'MIMO = چند زنجیره.', cmd: '/interface wireless monitor wlan1', hop: ['ap', 'c'] }
+  ],
+  quiz: [{ q: 'کدام کانال‌ها در ۲.۴ گیگاهرتز غیرهمپوشان هستند؟', options: ['۱، ۶، ۱۱', '۱، ۲، ۳', '۳۶، ۴۰، ۴۴'], answer: 0, why: 'بقیه‌ی کانال‌ها همپوشانی دارند.' }] },
+
+{ order: 201, slug: 'mtcna-back-to-home', title: 'Back to Home VPN و IP Cloud', level: 'MTCNA · سرفصل ۶',
+  summary: 'اتصال راه دور ساده با Back to Home، IP Cloud (DDNS میکروتیک) و Quick Set VPN با L2TP.',
+  scene: { nodes: [P('u', 'کاربر دور', 90, 150), CL('i', 'اینترنت', 330, 150), R('r', 'روتر خانه', 580, 150)], links: [['u', 'i'], ['i', 'r']] },
+  steps: [
+    { title: 'IP Cloud', text: 'اگر IP شما پویاست (مثل اینترنت خانگی)، آدرسش عوض می‌شود. IP Cloud میکروتیک یک نام DNS رایگان به شما می‌دهد که همیشه به IP فعلی روتر اشاره می‌کند: «/ip cloud set ddns-enabled=yes» و بعد «/ip cloud print» نامی مثل xxx.sn.mynetname.net نشان می‌دهد. این نام را در WireGuard یا هر VPN استفاده کنید.', say: 'IP Cloud = DDNS رایگان.', cmd: '/ip cloud set ddns-enabled=yes', hop: ['r', 'i'] },
+    { title: 'Back to Home', text: 'از RouterOS v7.10 ویژگی «Back to Home» اضافه شد که راه‌اندازی VPN برای کاربر را ساده می‌کند: روتر را انتخاب می‌کنید، یک نام کاربر می‌سازید و QR کد می‌گیرید، کاربر با اپ Back to Home (اندروید/ویندوز/آیفون) وصل می‌شود. پشتش WireGuard است ولی همه‌ی پیچیدگی‌ها را خودکار می‌کند.', say: 'Back to Home = VPN بدون دردسر.', cmd: '/ip cloud back-to-home-user add name=ali', hop: ['r', 'u'] },
+    { title: 'Quick Set VPN', text: 'در Quick Set می‌شود L2TP/IPsec را با یک کلیک راه‌اندازی کرد: نام کاربر و رمز (در PPP Secret) و PSK را می‌دهید و روتر تنظیمات را می‌سازد. برای اتصال کاربر ویندوزی راحت است ولی باید رمز قوی و PSK قوی بگذارید، چون پورت‌های L2TP/IPsec روی اینترنت هدف Brute Force هستند.', say: 'L2TP با PSK قوی.', cmd: '/ip cloud print', hop: ['r', 'i'] },
+    { title: 'محدود کردن دسترسی', text: 'هر VPN ورودی باید محدود شود: در فایروال chain=input پورت‌های VPN را باز کنید و بقیه را ببندید. برای L2TP/IPsec پورت‌های UDP 500 و 4500 و برای WireGuard پورت UDP انتخاب‌شده را باز کنید. همچنین کاربر VPN را از بقیه‌ی شبکه محدود کنید تا فقط به ساب‌نت موردنیاز دسترسی داشته باشد.', say: 'فقط پورت‌های VPN باز باشد.', cmd: '/ip firewall filter print where chain=input', hop: ['r', 'u'] }
+  ],
+  quiz: [{ q: 'IP Cloud در RouterOS چه می‌دهد؟', options: ['یک نام DNS که همیشه به IP فعلی روتر اشاره می‌کند', 'IP ثابت', 'فایروال'], answer: 0, why: 'برای IP پویا مفید است.' }] },
+
+{ order: 202, slug: 'mtcna-supout-support', title: 'پشتیبانی میکروتیک: supout.rif و گزارش‌دهی', level: 'MTCNA · سرفصل ۷',
+  summary: 'ساخت supout.rif، autosupout، برخورد با پشتیبانی، و چیزهایی که در گزارش باید باشد.',
+  scene: { nodes: [P('m', 'مدیر', 90, 150), R('r', 'روتر', 330, 150)], links: [['m', 'r']] },
+  steps: [
+    { title: 'supout.rif چیست', text: 'supout.rif یک فایل گزارش کامل از وضعیت روتر است: نسخه‌ی RouterOS، لایسنس، سخت‌افزار، پیکربندی، لاگ‌ها، وضعیت اینترفیس‌ها، جدول مسیر و... . پشتیبانی میکروتیک برای بررسی مشکل همین فایل را می‌خواهد. ساختش: «/system sup-output save-file-name=supout.rif» و فایل در File List می‌آید.', say: 'supout.rif = پرونده‌ی کامل روتر.', cmd: '/system sup-output save-file-name=supout.rif', hop: ['r', 'm'] },
+    { title: 'autosupout', text: 'اگر روتر به‌خاطر مشکلی (مثل Kernel Failure) ری‌استارت شود، خودش فایل autosupout.rif می‌سازد. بعد از بازیابی، این فایل را دانلود کنید و با «supout viewer» (برنامه‌ی رایگان میکروتیک) باز کنید تا ببینید چه اتفاقی افتاده.', say: 'autosupout = گزارش خرابی خودکار.', cmd: '/file print', hop: ['r', 'm'] },
+    { title: 'قبل از تماس با پشتیبانی', text: '۱) نسخه‌ی RouterOS را به آخرین پایدار همان شاخه به‌روز کنید. ۲) مشکل را با جزئیات و زمان دقیق بنویسید. ۳) نام‌گذاری خوانا برای اینترفیس‌ها و comment روی قوانین بگذارید (تا در supout معلوم باشد چه چیزی چیست). ۴) نمودار شبکه را آماده کنید. ۵) بررسی کنید مشکل با تنظیمات پیش‌فرض هم هست یا نه.', say: 'قبل از تیکت، مستندسازی کن.', cmd: '/system resource print', hop: ['r', 'm'] },
+    { title: 'جاهایی که خودتان می‌توانید بگردید', text: 'قبل از تیکت، manual.mikrotik.com و forum.mikrotik.com را بگردید؛ خیلی از مشکلات پاسخ آماده دارند. «/log print» و «/system resource print» را ببینید. برای مسائل سخت‌افزاری، «/system health print» و «/system routerboard print» وضعیت دما و فریمور را نشان می‌دهد.', say: 'اول مستندات و فروم.', cmd: '/log print', hop: ['r', 'm'] }
+  ],
+  quiz: [{ q: 'supout.rif چه چیزی را نشان می‌دهد؟', options: ['وضعیت کامل روتر برای پشتیبانی', 'رمزهای کاربران به‌صورت متن', 'فقط لاگ'], answer: 0, why: 'پشتیبانی میکروتیک برای بررسی مشکل این فایل را می‌خواهد.' }] },
+
+{ order: 203, slug: 'mtcna-routeros-upgrade', title: 'به‌روزرسانی RouterOS، بسته‌ها و RouterBOOT', level: 'MTCNA · سرفصل ۸',
+  summary: 'بسته‌های RouterOS، شاخه‌های Stable/Long-term/Testing، ارتقای RouterBOOT و تفاوت backup با export.',
+  scene: { nodes: [P('m', 'مدیر', 90, 150), R('r', 'روتر', 330, 150), CL('i', 'سرور میکروتیک', 580, 150)], links: [['m', 'r'], ['r', 'i']] },
+  steps: [
+    { title: 'بسته‌ها', text: 'RouterOS از بسته‌های جدا ساخته شده: system (پایه)، و بسته‌های اضافه مثل wireless، security، ppp، dhcp، routing، mpls، ippv6، container. هر بسته را جدا نصب/حذف می‌کنید. اگر بسته‌ای لازم نیست، حذفش سطح حمله را کم می‌کند: «/system package print».', say: 'فقط بسته‌های لازم را نصب کن.', cmd: '/system package print', hop: ['r', 'm'] },
+    { title: 'شاخه‌ها و ارتقا', text: 'سه شاخه اصلی: Stable (پیشنهادی برای کارهای معمولی)، Long-term (فقط رفع باگ، برای شبکه‌های حساس)، Testing (جدیدترین). ارتقا: «/system package update set channel=stable» سپس «/system package update check-for-updates» و در آخر «/system package update install». همیشه قبلش بکاپ بگیرید و بعد از ارتقا RouterBOOT را هم به‌روز کنید.', say: 'Stable برای معمولی، Long-term برای حساس.', cmd: '/system package update check-for-updates', hop: ['r', 'i'] },
+    { title: 'RouterBOOT', text: 'RouterBOOT فریمور بوت‌لودر دستگاه‌های MikroTik است. بعد از ارتقای RouterOS، ممکن است RouterBOOT هم نسخه‌ی جدید داشته باشد: «/system routerboard print» نشان می‌دهد و «/system routerboard upgrade» آن را ارتقا می‌دهد، بعد ری‌استارت لازم است. اگر ارتقای RouterBOOT قطع شود، دستگاه ممکن است بوت نشود و Netinstall لازم شود.', say: 'RouterBOOT را هم به‌روز کن.', cmd: '/system routerboard print', hop: ['r', 'm'] },
+    { title: 'backup در برابر export', text: 'بکاپ باینری (.backup) همه‌چیز را شامل می‌شود و برای بازگرداندن روی همان دستگاه است؛ نمی‌توانید محتوایش را بخوانید و بین نسخه‌های مختلف RouterOS قابل اطمینان نیست. Export (.rsc) یک فایل متنی از پیکربندی است که می‌شود خواند، ویرایش کرد و روی دستگاه دیگر هم اعمال کرد. برای مستندسازی و انتقال، export؛ برای بازگرداندن سریع، backup.', say: 'backup برای بازگرداندن، export برای خواندن.', cmd: '/export file=config-export', hop: ['r', 'm'] }
+  ],
+  quiz: [{ q: 'تفاوت backup و export در RouterOS چیست؟', options: ['backup باینری است و export فایل متنی خواندنی', 'هیچ تفاوتی ندارند', 'export فقط روی همان دستگاه کار می‌کند'], answer: 0, why: 'export را می‌شود خواند و ویرایش کرد.' }] }
+];
