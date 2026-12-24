@@ -63,19 +63,25 @@ const LAB_FOR = {
   'ccna-ip-services': ['ccna-dhcp-ntp', 'ccna-dhcp-relay', 'ccna-dhcp-exclude'],
   'ccna-device-security': ['ccna-ssh', 'ccna-port-security', 'ccna-ssh-v2', 'ccna-aaa-local'],
   'ccna-ipv6': ['ccna-ipv6'],
-  'ccnp-ospf-advanced': ['ccnp-ospf-tuning', 'ccnp-ospf-v3'],
+  'ccnp-ospf-advanced': ['ccnp-ospf-tuning', 'ccnp-ospf-v3', 'ccnp-bfd-ospf', 'ccnp-ospf-summary'],
   'ccnp-eigrp': ['ccnp-eigrp', 'ccnp-eigrp-tuning'],
-  'ccnp-hsrp': ['ccnp-hsrp', 'ccnp-hsrp-basic'],
-  'ccnp-bgp': ['ccnp-bgp', 'ccnp-bgp-ebgp'],
-  'ccnp-route-control': ['ccnp-route-map', 'ccnp-pbr'],
+  'ccnp-hsrp': ['ccnp-hsrp', 'ccnp-hsrp-basic', 'ccnp-vrrp-ipv6'],
+  'ccnp-bgp': ['ccnp-bgp', 'ccnp-bgp-ebgp', 'ccnp-bgp-local-pref'],
+  'ccnp-route-control': ['ccnp-route-map', 'ccnp-pbr', 'ccnp-route-map-filter', 'ccnp-dmvpn'],
   'tunnels-eoip-gre': ['eoip-bridge', 'gre-tunnel', 'l2tp-client'],
   'scripting-basics': ['script-cleanup'],
   'switching-advanced': ['bonding-lacp', 'mstp-regions', 'bonding-lacp2'],
   'ccna-l3-switching': ['ccna-cdp-lldp', 'ccna-svi'],
-  'ccna-switch-security': ['ccna-dhcp-snooping'],
+  'ccna-switch-security': ['ccna-dhcp-snooping', 'ccnp-port-security'],
   'ccna-management': ['ccna-snmp', 'ccna-vty-acl'],
   'ccna-vlsm-troubleshoot': ['ccna-vlsm', 'ccna-troubleshoot'],
-  'ccna-wireless-qos': []
+  'ccna-wireless-qos': [],
+  'ccnp-vrf': ['ccnp-vrf-lite'],
+  'ccnp-bfd': ['ccnp-bfd-ospf'],
+  'ccnp-mpls': ['ccnp-mpls-ldp'],
+  'ccna-qos': ['ccnp-qos-marking'],
+  'ccnp-route-control': ['ccnp-route-map', 'ccnp-pbr', 'ccnp-route-map-filter', 'ccnp-dmvpn'],
+  'ccnp-hsrp': ['ccnp-hsrp', 'ccnp-hsrp-basic', 'ccnp-vrrp-ipv6']
 };
 const MASCOT = `<svg viewBox="0 0 300 300" role="img" aria-label="اختاپوس میکرو">
 <circle cx="150" cy="150" r="130" fill="#ffd96a" opacity=".45"/>
