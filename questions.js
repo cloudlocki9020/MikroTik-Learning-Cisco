@@ -58,7 +58,7 @@ const raw = [
 ];
 
 // جای گزینه‌ی درست را به‌صورت یکنواخت بین گزینه‌ها پخش می‌کنیم تا حدس زدن ممکن نباشد
-module.exports = raw.concat(require('./questions2'), require('./questions3'), require('./questions4'), require('./questions5'), require('./questions6'), require('./questions7'), require('./questions8'), require('./questions9'), require('./questions10'), require('./questions11'), require('./questions12'), require('./questions13'), require('./questions14'), require('./questions15'), require('./questions16'), require('./questions17'), require('./questions18'), require('./questions19')).filter(Boolean).map((x, i) => {
+module.exports = raw.concat(require('./questions2'), require('./questions3'), require('./questions4'), require('./questions5'), require('./questions6'), require('./questions7'), require('./questions8'), require('./questions9'), require('./questions10'), require('./questions11'), require('./questions12'), require('./questions13'), require('./questions14'), require('./questions15'), require('./questions16'), require('./questions17'), require('./questions18'), require('./questions19'), require('./questions20')).filter(Boolean).map((x, i) => {
   const o = [...x.options], to = i % o.length;
   [o[x.answer], o[to]] = [o[to], o[x.answer]];
   return { ...x, options: o, answer: to };
