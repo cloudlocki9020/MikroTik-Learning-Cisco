@@ -2,7 +2,7 @@ const app = document.getElementById('app');
 const done = () => jget('done', []);
 const markDone = slug => localStorage.setItem('done', JSON.stringify([...new Set([...done(), slug])]));
 
-const PAL = ['#ffd23f', '#4cc9f0', '#ff9f43', '#8b7bff', '#2ed8a7', '#ff8fc7', '#3a86ff', '#ff5e7e'];
+const PALETTE = ['#ffd23f', '#4cc9f0', '#ff9f43', '#8b7bff', '#2ed8a7', '#ff8fc7', '#3a86ff', '#ff5e7e'];
 const isAdv = l => trackOf(l) !== 'core';   // هر مسیر غیر از MTCNA (پیشرفته، MTCRE، CCNA، CCNP)
 // درس ← ماموریت(های) عملی مرتبط
 const LAB_FOR = {
@@ -122,7 +122,7 @@ async function home() {
   <div class="sect"><h2>درس‌ها بر اساس موضوع</h2><span class="muted">${list.filter(l => dn.includes(l.slug)).length} از ${list.length} تمام شد · <kbd>Ctrl</kbd> <kbd>K</kbd> برای جستجو</span></div>
   <div class="tabs" role="tablist">${TRACKS.filter(t => byTrack[t.id].length).map(t => `<button data-t="${t.id}" class="${track === t.id ? 'on' : ''}">${t.icon} ${t.t} (${byTrack[t.id].length})</button>`).join('')}</div>
   ${groups.map((g, gi) => { const d = g.items.filter(l => dn.includes(l.slug)).length;
-    return `<details class="cat" ${d === g.items.length ? '' : 'open'} style="--c:${PAL[gi % 8]}"><summary><span class="ci">${g.c.icon}</span><b>${g.c.t}</b><span class="cprog" aria-hidden="true"><i style="width:${d / g.items.length * 100}%"></i></span><small>${d}/${g.items.length}</small></summary>
+    return `<details class="cat" ${d === g.items.length ? '' : 'open'} style="--c:${PALETTE[gi % 8]}"><summary><span class="ci">${g.c.icon}</span><b>${g.c.t}</b><span class="cprog" aria-hidden="true"><i style="width:${d / g.items.length * 100}%"></i></span><small>${d}/${g.items.length}</small></summary>
     <div class="tiles">${g.items.map(tile).join('')}</div></details>`; }).join('')}`;
   app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { localStorage.setItem('track', b.dataset.t); home(); });
 }
