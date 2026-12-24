@@ -274,5 +274,5 @@ async function lesson(slug) {
   draw();
 }
 
-const route = () => { document.title = 'آکادمی میکروتیک'; const s = location.hash.slice(2); document.querySelectorAll('nav a').forEach(x => x.classList.toggle('cur', x.getAttribute('href') === '#/' + s.split('/')[0])); s === 'about' ? aboutPage() : s === 'profile' ? profilePage() : s === 'cert' ? certPage() : s === 'admin' ? adminPage() : s === 'exam' ? examPage() : s === 'login' ? loginPage() : s === 'board' ? board() : s === 'lab' ? labHome() : s.startsWith('lab/') ? labRun(s.slice(4)) : s ? lesson(s) : home(); window.scrollTo(0, 0); };
+const route = () => { document.title = 'آکادمی میکروتیک'; const s = location.hash.slice(2); document.querySelectorAll('nav a').forEach(x => x.classList.toggle('cur', x.getAttribute('href') === '#/' + s.split('/')[0])); s === 'about' ? aboutPage() : s === 'project' ? projectPage() : s === 'profile' ? profilePage() : s === 'cert' ? certPage() : s === 'admin' ? adminPage() : s === 'exam' ? examPage() : s === 'login' ? loginPage() : s === 'board' ? board() : s === 'lab' ? labHome() : s.startsWith('lab/') ? labRun(s.slice(4)) : s ? lesson(s) : home(); window.scrollTo(0, 0); };
 addEventListener('hashchange', route); route();
