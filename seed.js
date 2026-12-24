@@ -45,7 +45,7 @@ const lessons = [
   quiz: [{ q: 'Masquerade در کدام chain است؟', options: ['dstnat', 'srcnat', 'forward'], answer: 1, why: 'برای خروج ترافیک LAN از srcnat استفاده می‌شود.' }] }
 ];
 
-const all = lessons.concat(require('./lessons2'), require('./lessons3'), require('./lessons4'), require('./lessons5'), require('./lessons6'), require('./lessons7'), require('./lessons8'), require('./lessons9'), require('./lessons10'), require('./lessons11'), require('./lessons12'), require('./lessons13'), require('./lessons14'), require('./lessons15'), require('./lessons16'), require('./lessons18'));
+const all = lessons.concat(require('./lessons2'), require('./lessons3'), require('./lessons4'), require('./lessons5'), require('./lessons6'), require('./lessons7'), require('./lessons8'), require('./lessons9'), require('./lessons10'), require('./lessons11'), require('./lessons12'), require('./lessons13'), require('./lessons14'), require('./lessons15'), require('./lessons16'), require('./lessons18'), require('./lessons19'));
 module.exports = async () => {
   await Lesson.bulkWrite(all.map(l => ({ updateOne: { filter: { slug: l.slug }, update: { $setOnInsert: l }, upsert: true } })));
   console.log('Lessons synced:', all.length);
