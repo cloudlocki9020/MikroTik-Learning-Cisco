@@ -138,6 +138,8 @@ app.post('/api/feedback', limit(8, 15 * 60e3), async (req, res) => {
 
 // ---- سرفصل‌های دوره (قابل ویرایش از پنل مدیریت؛ در نبود آن، نسخه‌ی پیش‌فرض سایت نشان داده می‌شود) ----
 app.get('/api/syllabus', async (_, res) => { const d = await Setting.findOne({ key: 'syllabus' }); res.json({ value: d ? d.value : null }); });
+// شمارش برای صفحه‌ی «درباره‌ی پروژه» (بدون افشای سؤال‌ها)
+app.get('/api/counts', async (_, res) => { try { res.json({ lessons: await Lesson.countDocuments(), scenarios: await Scenario.countDocuments(), questions: await Question.countDocuments() }); } catch { res.json({}); } });
 const SYL_ST = ['full', 'part', 'none'];
 async function validateSyllabus(v) {
   if (!Array.isArray(v) || !v.length || v.length > 30) return 'سرفصل‌ها باید آرایه‌ای از ۱ تا ۳۰ بخش باشد.';
