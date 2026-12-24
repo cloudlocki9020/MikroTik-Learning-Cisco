@@ -1,13 +1,13 @@
 // دسته‌بندی درس‌ها و ماموریت‌ها + توابع خالص جستجو و فیلتر (بدون DOM تا قابل آزمون باشد)
 const CATS = [
-  { id: 'start', t: 'شروع و مدیریت روتر', icon: '🧰', lessons: ['winbox-first-config', 'cli-mac-access', 'webfig-quickset', 'upgrade-license', 'tools-backup', 'logging-scheduler', 'ntp-time', 'scripting-basics', 'routeros-scripting', 'netinstall-upgrade'] },
-  { id: 'basics', t: 'شبکه و آدرس‌دهی', icon: '🌐', lessons: ['osi-tcpip', 'subnetting', 'arp-dns', 'ip-dhcp', 'dhcp-relay-branches', 'dhcp-server-options', 'ipv6-intro', 'bridge-switch', 'stp-bridge', 'vlan'] },
+  { id: 'start', t: 'شروع و مدیریت روتر', icon: '🧰', lessons: ['winbox-first-config', 'cli-mac-access', 'webfig-quickset', 'upgrade-license', 'tools-backup', 'logging-scheduler', 'ntp-time', 'routeros-scripting', 'netinstall-upgrade'] },
+  { id: 'basics', t: 'شبکه و آدرس‌دهی', icon: '🌐', lessons: ['osi-tcpip', 'subnetting', 'arp-dns', 'ip-dhcp', 'dhcp-relay-branches', 'dhcp-server-options', 'ipv6-intro', 'bridge-switch', 'stp-bridge', 'vlan', 'mtcewe-switch-chip', 'mtcewe-bridge-vlan-switch'] },
   { id: 'routing', t: 'مسیریابی و اتصال به ISP', icon: '🛣️', lessons: ['static-routing', 'wan-types', 'failover'] },
   { id: 'mtcre', t: 'مسیریابی حرفه‌ای (MTCRE)', icon: '🧭', lessons: ['routing-fundamentals', 'policy-routing-rules', 'ospf-intro', 'ospf-multiarea', 'ospf-redistribute', 'bgp-basics', 'switching-advanced', 'mangle-marking', 'vrrp-basics', 'pcc-load-balance'] },
-  { id: 'security', t: 'فایروال، NAT و امنیت', icon: '🧱', lessons: ['nat-firewall', 'port-forward', 'nat-advanced', 'address-list-conntrack', 'firewall-advanced', 'access-hardening', 'layer2-security', 'firewall-mangle-basics'] },
-  { id: 'wifi', t: 'وایرلس', icon: '📶', lessons: ['wireless', 'wireless-modes', 'wifi-planning'] },
-  { id: 'vpn', t: 'VPN و تونل', icon: '🔐', lessons: ['vpn-wireguard', 'tunnels-ppp', 'tunnels-eoip-gre'] },
-  { id: 'bw', t: 'پهنای‌باند، کاربران و نظارت', icon: '📊', lessons: ['queue-qos', 'queue-tree-pcq', 'hotspot-pppoe', 'monitoring-tools', 'netwatch-monitoring', 'profiler-dude'] }
+  { id: 'security', t: 'فایروال، NAT و امنیت', icon: '🧱', lessons: ['nat-firewall', 'port-forward', 'nat-advanced', 'address-list-conntrack', 'firewall-advanced', 'access-hardening', 'layer2-security', 'firewall-mangle-basics', 'mtcse-hardening', 'mtcse-layer2-attack'] },
+  { id: 'wifi', t: 'وایرلس', icon: '📶', lessons: ['wireless', 'wireless-modes', 'wifi-planning', 'mtcwe-wireless-ap-basic', 'mtcwe-wireless-nstreme', 'mtcwe-wireless-pmp'] },
+  { id: 'vpn', t: 'VPN و تونل', icon: '🔐', lessons: ['vpn-wireguard', 'tunnels-ppp'] },
+  { id: 'bw', t: 'پهنای‌باند، کاربران و نظارت', icon: '📊', lessons: ['queue-qos', 'queue-tree-pcq', 'hotspot-pppoe', 'monitoring-tools', 'netwatch-monitoring', 'profiler-dude', 'mtctce-mangle-mark', 'mtctce-queue-tree', 'mtcume-user-manager'] }
 ,
   { id: 'cisco-base', t: 'مبانی IOS و سوئیچینگ', icon: '🔌', lessons: ['ccna-ios-basics', 'ccna-interfaces', 'ccna-vlans-trunks', 'ccna-stp-etherchannel', 'ccna-l3-switching', 'ccna-switch-security'] },
   { id: 'cisco-route', t: 'مسیریابی و کنترل ترافیک', icon: '🧭', lessons: ['ccna-static-routing', 'ccna-ospf', 'ccna-acl', 'ccna-nat'] },
@@ -24,14 +24,19 @@ const TRACKS = [
   { id: 'adv', t: 'پیشرفته', icon: '🚀' },
   { id: 'mtcre', t: 'MTCRE', icon: '🛣️' },
   { id: 'ccna', t: 'CCNA', icon: '🌐' },
+  { id: 'mtcwe', t: 'MTCWE', icon: '📶' },
+  { id: 'mtcse', t: 'MTCSE', icon: '🛡️' },
+  { id: 'mtctce', t: 'MTCTCE', icon: '🚦' },
+  { id: 'mtcume', t: 'MTCUME', icon: '👤' },
+  { id: 'mtcewe', t: 'MTCEWE', icon: '⚙️' },
   { id: 'ccnp', t: 'CCNP', icon: '🏢' }
 ];
 // درس‌هایی که قبلاً «پیشرفته» بودند ولی در برنامه‌ی MTCRE (مسیریابی) می‌گنجند؛ با slug مشخص می‌شوند تا دیتابیس‌های قدیمی هم درست شوند
-const TRACK_SLUGS = { mtcre: ['switching-advanced', 'ospf-intro', 'mangle-marking', 'vrrp-basics', 'pcc-load-balance', 'routing-fundamentals', 'policy-routing-rules', 'ospf-multiarea', 'ospf-redistribute', 'bgp-basics'], ccna: ['ccna-ios-basics', 'ccna-interfaces', 'ccna-vlans-trunks', 'ccna-stp-etherchannel', 'ccna-static-routing', 'ccna-ospf', 'ccna-acl', 'ccna-nat', 'ccna-ip-services', 'ccna-device-security', 'ccna-ipv6', 'ccna-l3-switching', 'ccna-switch-security', 'ccna-management', 'ccna-vlsm-troubleshoot', 'ccna-wireless-qos'], ccnp: ['ccnp-ospf-advanced', 'ccnp-eigrp', 'ccnp-hsrp', 'ccnp-bgp', 'ccnp-route-control', 'ccnp-vrf', 'ccnp-bfd', 'ccnp-mpls', 'ccnp-dmvpn', 'ccnp-vrrp', 'ccnp-qos'] };
+const TRACK_SLUGS = { mtcre: ['switching-advanced', 'ospf-intro', 'mangle-marking', 'vrrp-basics', 'pcc-load-balance', 'routing-fundamentals', 'policy-routing-rules', 'ospf-multiarea', 'ospf-redistribute', 'bgp-basics'], mtcwe: ['mtcwe-wireless-ap-basic', 'mtcwe-wireless-nstreme', 'mtcwe-wireless-pmp'], mtcse: ['mtcse-hardening', 'mtcse-layer2-attack'], mtctce: ['mtctce-mangle-mark', 'mtctce-queue-tree'], mtcume: ['mtcume-user-manager'], mtcewe: ['mtcewe-switch-chip', 'mtcewe-bridge-vlan-switch'], ccna: ['ccna-ios-basics', 'ccna-interfaces', 'ccna-vlans-trunks', 'ccna-stp-etherchannel', 'ccna-static-routing', 'ccna-ospf', 'ccna-acl', 'ccna-nat', 'ccna-ip-services', 'ccna-device-security', 'ccna-ipv6', 'ccna-l3-switching', 'ccna-switch-security', 'ccna-management', 'ccna-vlsm-troubleshoot', 'ccna-wireless-qos'], ccnp: ['ccnp-ospf-advanced', 'ccnp-eigrp', 'ccnp-hsrp', 'ccnp-bgp', 'ccnp-route-control', 'ccnp-vrf', 'ccnp-bfd', 'ccnp-mpls', 'ccnp-dmvpn', 'ccnp-vrrp', 'ccnp-qos'] };
 const trackOf = l => {
   for (const [t, slugs] of Object.entries(TRACK_SLUGS)) if (slugs.includes(l.slug)) return t;
-  const m = /^(MTCRE|CCNA|CCNP|پیشرفته)/.exec(l.level || '');
-  return m ? { MTCRE: 'mtcre', CCNA: 'ccna', CCNP: 'ccnp', 'پیشرفته': 'adv' }[m[1]] : 'core';
+  const m = /^(MTCRE|MTCWE|MTCSE|MTCTCE|MTCUME|MTCEWE|CCNA|CCNP|پیشرفته)/.exec(l.level || '');
+  return m ? { MTCRE: 'mtcre', MTCWE: 'mtcwe', MTCSE: 'mtcse', MTCTCE: 'mtctce', MTCUME: 'mtcume', MTCEWE: 'mtcewe', CCNA: 'ccna', CCNP: 'ccnp', 'پیشرفته': 'adv' }[m[1]] : 'core';
 };
 
 const catOfLesson = slug => CATS.find(c => c.lessons.includes(slug)) || null;
