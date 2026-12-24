@@ -1,6 +1,6 @@
 // ماموریت‌های تازه: حملات شبکه و امن‌سازی (آسان به سخت)
 module.exports = [
-  { order: 219, slug: 'attack-service-audit', icon: '🔎', title: 'امن‌سازی: بستن سرویس‌های خطرناک روتر',
+  { order: 219, slug: 'attack-service-audit', icon: '🔎', title: 'امن‌سازی روتر: بستن سرویس‌های خطرناک',
     story: 'یک اسکنر بیرونی روی روتر شما پورت‌های مدیریتی را پیدا کرده. اول باید ببینید چه سرویس‌هایی باز است و بعد بی‌مصرف‌ها را خاموش کنید.',
     nodes: [{ id: 'a', label: 'اسکنر', type: 'pc', x: 90, y: 150 }, { id: 'r', label: 'روتر', type: 'router', x: 330, y: 150 }, { id: 'u', label: 'مدیر', type: 'pc', x: 580, y: 150 }],
     links: [['a', 'r'], ['r', 'u']],
@@ -12,7 +12,7 @@ module.exports = [
     { goal: 'رمزنگاری قوی SSH را روشن کنید.', hint: '/ip ssh set strong-crypto=yes', expect: 'ip ssh set .*strong-crypto=yes', say: 'الگوریتم‌های ضعیف SSH حذف شدند.', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 220, slug: 'attack-firewall-input-hardening', icon: '🧱', title: 'امن‌سازی: بستن ورودی فایروال',
+  { order: 220, slug: 'attack-firewall-input-hardening', icon: '🧱', title: 'امن‌سازی فایروال: بستن ورودی روتر',
     story: 'هر کسی از اینترنت می‌تواند به روتر شما اتصال بزند. با قوانین درست chain=input جلویش را می‌گیرید.',
     nodes: [{ id: 'a', label: 'اینترنت', type: 'cloud', x: 90, y: 150 }, { id: 'r', label: 'روتر مرزی', type: 'router', x: 330, y: 150 }, { id: 'l', label: 'LAN', type: 'pc', x: 580, y: 150 }],
     links: [['a', 'r'], ['r', 'l']],
@@ -24,7 +24,7 @@ module.exports = [
     { goal: 'قوانین فایروال را ببینید.', hint: '/ip firewall filter print', expect: 'ip firewall filter print', say: 'ترتیب قانون‌ها مهم است: acceptها قبل از drop. 🧱', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 221, slug: 'attack-forward-block-wan', icon: '🚧', title: 'امن‌سازی: جلوگیری از ورود از اینترنت به LAN',
+  { order: 221, slug: 'attack-forward-block-wan', icon: '🚧', title: 'امن‌سازی فایروال: جلوگیری از ورود از اینترنت به LAN',
     story: 'ترافیک LAN به اینترنت باید برود، ولی هیچ‌کس از بیرون نباید به کلاینت‌ها دسترسی مستقیم داشته باشد.',
     nodes: [{ id: 'a', label: 'اینترنت', type: 'cloud', x: 90, y: 150 }, { id: 'r', label: 'روتر', type: 'router', x: 330, y: 150 }, { id: 'l', label: 'LAN', type: 'pc', x: 580, y: 150 }],
     links: [['a', 'r'], ['r', 'l']],
@@ -36,7 +36,7 @@ module.exports = [
     { goal: 'قوانین را بررسی کنید.', hint: '/ip firewall filter print', expect: 'ip firewall filter print', say: 'ترتیب: acceptها، invalid، سپس drop از WAN. 🚧', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 222, slug: 'attack-bruteforce-block', icon: '⛔', title: 'امن‌سازی: مسدود کردن Brute Force ورود',
+  { order: 222, slug: 'attack-bruteforce-block', icon: '⛔', title: 'امن‌سازی: مسدود کردن حمله‌ی Brute Force ورود',
     story: 'لاگ نشان می‌دهد کسی از بیرون دارد رمز SSH را حدس می‌زند. بعد از چند تلاش ناموفق، IP او را در لیست سیاه می‌گذارید.',
     nodes: [{ id: 'a', label: 'مهاجم', type: 'pc', x: 90, y: 150 }, { id: 'r', label: 'روتر', type: 'router', x: 330, y: 150 }],
     links: [['a', 'r']],
@@ -48,7 +48,7 @@ module.exports = [
     { goal: 'لیست سیاه را ببینید.', hint: '/ip firewall address-list print where list=blacklist', expect: 'ip firewall address-list print where .*list=blacklist', say: 'IP مهاجم در لیست سیاه است.', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 223, slug: 'attack-dhcp-snooping-mk', icon: '🕵️', title: 'امن‌سازی: DHCP Snooping در MikroTik',
+  { order: 223, slug: 'attack-dhcp-snooping-mk', icon: '🕵️', title: 'امن‌سازی لایه ۲: DHCP Snooping در MikroTik',
     story: 'یک سرور DHCP جعلی روی شبکه راه افتاده. روی سوئیچ MikroTik، پورت سرور واقعی را trusted می‌کنید و بقیه untrusted می‌مانند.',
     nodes: [{ id: 'u', label: 'کاربر', type: 'pc', x: 90, y: 80 }, { id: 'a', label: 'سرور جعلی', type: 'pc', x: 90, y: 240 }, { id: 'sw', label: 'SW1', type: 'router', x: 340, y: 160 }, { id: 'r', label: 'سرور DHCP', type: 'router', x: 580, y: 160 }],
     links: [['u', 'sw'], ['a', 'sw'], ['sw', 'r']],
@@ -59,7 +59,7 @@ module.exports = [
     { goal: 'وضعیت Snooping را ببینید.', hint: '/ip dhcp snooping print', expect: 'ip dhcp snooping print', say: 'پورت سرور trusted و بقیه untrusted هستند. 🕵️', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 224, slug: 'attack-arp-reply-only', icon: '🛡️', title: 'امن‌سازی: ARP Spoofing با ARP reply-only',
+  { order: 224, slug: 'attack-arp-reply-only', icon: '🛡️', title: 'امن‌سازی: مقابله با ARP Spoofing و MitM',
     story: 'مهاجم ARP جعلی می‌فرستد و خودش را gateway جا می‌زند. با reply-only و ورودی دستی ARP، جلویش را می‌گیرید.',
     nodes: [{ id: 'u', label: 'کاربر', type: 'pc', x: 90, y: 80 }, { id: 'a', label: 'مهاجم', type: 'pc', x: 90, y: 240 }, { id: 'r', label: 'روتر', type: 'router', x: 340, y: 160 }, { id: 'g', label: 'gateway', type: 'router', x: 580, y: 160 }],
     links: [['u', 'r'], ['a', 'r'], ['r', 'g']],
@@ -70,7 +70,7 @@ module.exports = [
     { goal: 'جدول ARP را ببینید.', hint: '/ip arp print', expect: 'ip arp print', say: 'ورودی‌ها ثابت‌اند و ARP Spoofing بی‌اثر است. 🛡️', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 225, slug: 'attack-syn-flood-defense', icon: '🌊', title: 'امن‌سازی: مقابله با SYN Flood',
+  { order: 225, slug: 'attack-syn-flood-defense', icon: '🌊', title: 'امن‌سازی: مقابله با حمله‌ی SYN Flood',
     story: 'سرور شما زیر SYN Flood است. با SYN Cookie و Connection Limit، جدول اتصال پر نمی‌شود.',
     nodes: [{ id: 'a', label: 'مهاجم', type: 'pc', x: 90, y: 150 }, { id: 'r', label: 'روتر', type: 'router', x: 330, y: 150 }, { id: 's', label: 'سرور', type: 'router', x: 580, y: 150 }],
     links: [['a', 'r'], ['r', 's']],
@@ -82,7 +82,7 @@ module.exports = [
     { goal: 'تنظیمات را ببینید.', hint: '/ip settings print', expect: 'ip settings print', say: 'SYN Cookie فعال و محدودیت‌ها اعمال شد. 🌊', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 226, slug: 'attack-dns-hardening', icon: '🧭', title: 'امن‌سازی: DNS امن روی روتر',
+  { order: 226, slug: 'attack-dns-hardening', icon: '🧭', title: 'امن‌سازی: DNS امن و جلوگیری از Amplification',
     story: 'روتر شما به‌عنوان DNS باز به اینترنت سرویس می‌دهد و ممکن است در حمله‌ی Amplification استفاده شود.',
     nodes: [{ id: 'a', label: 'مهاجم', type: 'pc', x: 90, y: 150 }, { id: 'r', label: 'روتر', type: 'router', x: 330, y: 150 }, { id: 'l', label: 'LAN', type: 'pc', x: 580, y: 150 }],
     links: [['a', 'r'], ['r', 'l']],
@@ -94,7 +94,7 @@ module.exports = [
     { goal: 'تنظیمات DNS را ببینید.', hint: '/ip dns print', expect: 'ip dns print', say: 'DNS روتر امن شد. 🧭', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 227, slug: 'attack-l2-port-hardening', icon: '🔒', title: 'امن‌سازی: پورت‌های بی‌استفاده و Port Isolation',
+  { order: 227, slug: 'attack-l2-port-hardening', icon: '🔒', title: 'امن‌سازی سوئیچ: پورت بی‌استفاده و Port Isolation',
     story: 'پورت‌های خالی سوئیچ باز هستند و هر کسی می‌تواند کابل بزند. آن‌ها را shutdown می‌کنید و بین کلاینت‌ها جداسازی می‌گذارید.',
     nodes: [{ id: 'u1', label: 'کاربر ۱', type: 'pc', x: 90, y: 80 }, { id: 'u2', label: 'کاربر ۲', type: 'pc', x: 90, y: 240 }, { id: 'sw', label: 'SW1', type: 'router', x: 340, y: 160 }],
     links: [['u1', 'sw'], ['u2', 'sw']],
@@ -106,7 +106,7 @@ module.exports = [
     { goal: 'وضعیت پورت‌های bridge را ببینید.', hint: '/interface bridge port print', expect: 'interface bridge port print', say: 'پورت‌ها امن شدند. 🔒', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 228, slug: 'attack-wireless-hardening', icon: '📶', title: 'امن‌سازی: وای‌فای در برابر Deauth و Evil Twin',
+  { order: 228, slug: 'attack-wireless-hardening', icon: '📶', title: 'امن‌سازی وای‌فای: مقابله با Deauth و Evil Twin',
     story: 'مهاجم با Deauth کاربران را قطع می‌کند تا Handshake بگیرد. با PMF و خاموش کردن WPS جلویش را می‌گیرید.',
     nodes: [{ id: 'c', label: 'کاربر', type: 'pc', x: 90, y: 150 }, { id: 'ap', label: 'AP', type: 'router', x: 330, y: 150 }, { id: 'a', label: 'مهاجم', type: 'pc', x: 580, y: 150 }],
     links: [['c', 'ap'], ['a', 'ap']],
@@ -118,7 +118,7 @@ module.exports = [
     { goal: 'وضعیت اینترفیس وای‌فای را ببینید.', hint: '/interface wireless print', expect: 'interface wireless print', say: 'وای‌فای در برابر Deauth و Evil Twin مقاوم شد. 📶', win: { nodes: [], links: [] } }
     ] },
 
-  { order: 229, slug: 'attack-log-monitoring', icon: '📊', title: 'امن‌سازی: لاگ و هشدار حمله',
+  { order: 229, slug: 'attack-log-monitoring', icon: '📊', title: 'امن‌سازی: لاگ، هشدار و کشف حمله',
     story: 'بدون لاگ، حمله را نمی‌بینید. لاگ را به سرور می‌فرستید و برای قطع‌شدن ارتباط هشدار می‌گذارید.',
     nodes: [{ id: 'a', label: 'مهاجم', type: 'pc', x: 90, y: 150 }, { id: 'r', label: 'روتر', type: 'router', x: 330, y: 150 }, { id: 's', label: 'سرور Syslog', type: 'router', x: 580, y: 150 }],
     links: [['a', 'r'], ['r', 's']],
