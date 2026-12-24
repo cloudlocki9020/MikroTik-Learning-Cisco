@@ -13,7 +13,7 @@ const CATS = [
   { id: 'cisco-route', t: 'مسیریابی و کنترل ترافیک', icon: '🧭', lessons: ['ccna-static-routing', 'ccna-ospf', 'ccna-acl', 'ccna-nat'] },
   { id: 'cisco-svc', t: 'سرویس‌ها، امنیت و IPv6', icon: '🛡️', lessons: ['ccna-ip-services', 'ccna-device-security', 'ccna-ipv6', 'ccna-management', 'ccna-vlsm-troubleshoot', 'ccna-wireless-qos', 'ccna-wireless', 'ccna-qos'] }
 ,
-  { id: 'cisco-pro', t: 'مسیریابی و دسترسی‌پذیری حرفه‌ای (Cisco)', icon: '🏢', lessons: ['ccnp-ospf-advanced', 'ccnp-eigrp', 'ccnp-hsrp', 'ccnp-bgp', 'ccnp-route-control', 'ccnp-vrf', 'ccnp-bfd', 'ccnp-mpls'] }
+  { id: 'cisco-pro', t: 'مسیریابی و دسترسی‌پذیری حرفه‌ای (Cisco)', icon: '🏢', lessons: ['ccnp-ospf-advanced', 'ccnp-eigrp', 'ccnp-hsrp', 'ccnp-bgp', 'ccnp-route-control', 'ccnp-vrf', 'ccnp-bfd', 'ccnp-mpls', 'ccnp-dmvpn', 'ccnp-vrrp', 'ccnp-qos'] }
 ];
 const FINAL_CAT = { id: 'final', t: 'آزمون‌های پایانی', icon: '🏁' };
 const OTHER_CAT = { id: 'other', t: 'سایر', icon: '📚' };
@@ -27,7 +27,7 @@ const TRACKS = [
   { id: 'ccnp', t: 'CCNP', icon: '🏢' }
 ];
 // درس‌هایی که قبلاً «پیشرفته» بودند ولی در برنامه‌ی MTCRE (مسیریابی) می‌گنجند؛ با slug مشخص می‌شوند تا دیتابیس‌های قدیمی هم درست شوند
-const TRACK_SLUGS = { mtcre: ['switching-advanced', 'ospf-intro', 'mangle-marking', 'vrrp-basics', 'pcc-load-balance', 'routing-fundamentals', 'policy-routing-rules', 'ospf-multiarea', 'ospf-redistribute', 'bgp-basics'], ccna: ['ccna-ios-basics', 'ccna-interfaces', 'ccna-vlans-trunks', 'ccna-stp-etherchannel', 'ccna-static-routing', 'ccna-ospf', 'ccna-acl', 'ccna-nat', 'ccna-ip-services', 'ccna-device-security', 'ccna-ipv6', 'ccna-l3-switching', 'ccna-switch-security', 'ccna-management', 'ccna-vlsm-troubleshoot', 'ccna-wireless-qos'], ccnp: ['ccnp-ospf-advanced', 'ccnp-eigrp', 'ccnp-hsrp', 'ccnp-bgp', 'ccnp-route-control', 'ccnp-vrf', 'ccnp-bfd', 'ccnp-mpls'] };
+const TRACK_SLUGS = { mtcre: ['switching-advanced', 'ospf-intro', 'mangle-marking', 'vrrp-basics', 'pcc-load-balance', 'routing-fundamentals', 'policy-routing-rules', 'ospf-multiarea', 'ospf-redistribute', 'bgp-basics'], ccna: ['ccna-ios-basics', 'ccna-interfaces', 'ccna-vlans-trunks', 'ccna-stp-etherchannel', 'ccna-static-routing', 'ccna-ospf', 'ccna-acl', 'ccna-nat', 'ccna-ip-services', 'ccna-device-security', 'ccna-ipv6', 'ccna-l3-switching', 'ccna-switch-security', 'ccna-management', 'ccna-vlsm-troubleshoot', 'ccna-wireless-qos'], ccnp: ['ccnp-ospf-advanced', 'ccnp-eigrp', 'ccnp-hsrp', 'ccnp-bgp', 'ccnp-route-control', 'ccnp-vrf', 'ccnp-bfd', 'ccnp-mpls', 'ccnp-dmvpn', 'ccnp-vrrp', 'ccnp-qos'] };
 const trackOf = l => {
   for (const [t, slugs] of Object.entries(TRACK_SLUGS)) if (slugs.includes(l.slug)) return t;
   const m = /^(MTCRE|CCNA|CCNP|پیشرفته)/.exec(l.level || '');
