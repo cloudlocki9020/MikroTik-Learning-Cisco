@@ -51,6 +51,8 @@ const catOfMission = (m, labFor) => {
 
 // نرمال‌سازی فارسی برای جستجو: ی و ک عربی، نیم‌فاصله و حروف بزرگ و کوچک
 const norm = s => String(s || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u064b-\u065f]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+// نسخه‌ی بی‌فاصله: برای وقتی کاربر «امن‌سازی» یا «امن سازی» می‌نویسد ولی عنوان «امنسازی» است (و برعکس)
+const squash = s => norm(s).replace(/ /g, '');
 const missionLen = n => (n <= 4 ? 'کوتاه' : n <= 7 ? 'متوسط' : 'طولانی');
 
 // معادل‌های لاتین برای املای فارسی اصطلاح‌ها (عنوان‌ها معمولاً لاتین‌اند: «وایرگارد» ← wireguard)
@@ -69,7 +71,7 @@ const filterMissions = (list, f, stars, catOf) => {
     if (f.st === 'todo' && stars[m.slug]) return false;
     if (f.st === 'done' && !stars[m.slug]) return false;
     if (f.cat && f.cat !== 'all') { const c = catOf(m); if (!c || c.id !== f.cat) return false; }
-    if (vs.length) { const hay = norm(m.title + ' ' + (m.story || '')); if (!vs.some(toks => toks.every(t => hay.includes(t)))) return false; }
+    if (vs.length) { const hay = norm(m.title + ' ' + (m.story || '')), hay2 = squash(m.title + ' ' + (m.story || '')); if (!vs.some(toks => toks.every(t => hay.includes(t)) || hay2.includes(toks.join('')))) return false; }
     return true;
   });
 };
