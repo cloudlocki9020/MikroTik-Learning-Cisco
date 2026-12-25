@@ -53,6 +53,7 @@ main{width:100%;max-width:1040px;margin:0 auto;padding:34px clamp(16px,4vw,48px)
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .copy{font-weight:700;font-size:var(--fs-sm);border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:0 12px;margin-top:6px}
 .copy:hover{border-color:var(--primary)}
+.copy:active{transform:translateY(2px)}
 .nav{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
 .back{font-weight:700;text-decoration:none}
 
@@ -64,8 +65,8 @@ main{width:100%;max-width:1040px;margin:0 auto;padding:34px clamp(16px,4vw,48px)
 .hero h1{color:#fff;margin-top:.4em}
 .hero p{opacity:.92;font-size:1.05rem;max-width:32em}
 .chip{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:0 14px;font-weight:700;font-size:var(--fs-sm)}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:stretch}
-.cta .btn{flex:1 1 auto;max-width:100%;padding-inline:20px;text-align:center}
+.cta{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:22px;align-items:stretch}
+.cta .btn{width:100%;padding-inline:16px;text-align:center;white-space:normal;line-height:1.5}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .stats div{background:rgba(255,255,255,.16);border-radius:16px;padding:4px 18px;line-height:1.5}
 .stats b{display:block;font-size:1.4rem}.stats span{font-size:var(--fs-sm);opacity:.9}
@@ -101,9 +102,9 @@ main{width:100%;max-width:1040px;margin:0 auto;padding:34px clamp(16px,4vw,48px)
 
 /* صفحه‌ی درس: صحنه + مراحل */
 .split{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start;margin-top:14px}
-.col-scene{position:sticky;top:20px}
+.col-scene{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
 .stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1d3b78,#0f2142 75%);border:1px solid #2b4a86;border-radius:24px;padding:10px;box-shadow:var(--shadow)}
-.stage svg{max-height:44vh;margin:auto}
+.stage svg{max-height:38vh;margin:auto}
 .stage::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px}
 svg{width:100%;height:auto;display:block}
 .stage svg{position:relative}
@@ -113,7 +114,7 @@ svg{width:100%;height:auto;display:block}
 .bubble{display:block;max-width:100%;margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 18px;font-weight:700;font-size:var(--fs-md);line-height:1.9;box-shadow:var(--shadow)}
 .bar{height:10px;background:var(--tint);border-radius:99px;overflow:hidden;margin:6px 0 14px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#38d9a9);border-radius:99px;transition:width .4s}
-.stp{margin:8px 0}
+.stp{margin:10px 0}
 .stpbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap);text-align:right;font-weight:700;font-size:var(--fs-md);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
 .stpbtn:hover{border-color:var(--primary)}
 .dot{flex:none;width:32px;height:32px;font-size:var(--fs-sm);border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--primary);font-weight:900}
@@ -134,6 +135,7 @@ pre{direction:ltr;text-align:left;background:#0f1b2e;color:#8ff5c9;padding:14px 
 .opt.sel{border-color:var(--primary);background:var(--tint)}
 .opt.ok{background:#d3f9e8;border-color:var(--ok);color:#0b3d2e;box-shadow:0 3px 0 var(--ok)}
 .opt.no{background:#ffe0df;border-color:var(--bad);color:#5c1a19;box-shadow:0 3px 0 var(--bad)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 20px;box-shadow:var(--shadow);margin-top:6px}
 .timer{position:sticky;top:12px;float:left;background:var(--primary);color:#fff;font-weight:900;font-size:var(--fs-sm);min-height:36px;display:inline-flex;align-items:center;padding:2px 18px;border-radius:99px;z-index:2;box-shadow:0 4px 0 var(--primary-d)}
 .timer.low{background:var(--bad);box-shadow:0 4px 0 #c0403d}
 .score{font-size:4.5rem;font-weight:900;margin:0;line-height:1.2;color:var(--primary)}
