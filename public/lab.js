@@ -14,7 +14,7 @@ async function labHome() {
   const saved = jget('labFilter', {}), F = { q: '', st: ['all', 'todo', 'done'].includes(saved.st) ? saved.st : 'all', cat: cats.some(c => c.id === saved.cat) ? saved.cat : 'all' };
   const colorOf = m => PALETTE[Math.max(0, [...CATS, FINAL_CAT, OTHER_CAT].findIndex(c => c.id === catOf(m).id)) % 8];
   app.innerHTML = `<h1>🧪 آزمایشگاه شبکه</h1><p class="lead">دستور بزن و شبکه را زنده کن. هر دستور درست، یک دستگاه را بیدار می‌کند.</p>
-  <p><a class="btn ghost" href="#/sandbox">🧫 تمرین آزاد (بدون هدف، بدون امتیاز)</a></p>
+  <div class="labcta-row"><a class="btn ghost" href="#/sandbox">🧫 تمرین آزاد (بدون هدف، بدون امتیاز)</a></div>
   <div class="medal"><b>${medal}</b> · ${finished} از ${ss.length} ماموریت<div class="bar"><i style="width:${p * 100}%"></i></div><small>${got} از ${max} ستاره</small></div>
   <div class="labbar"><input id="lq" class="search" type="search" placeholder="جستجوی ماموریت…" aria-label="جستجوی ماموریت" autocomplete="off">
     <div class="seg" role="group" aria-label="وضعیت">${[['all', 'همه'], ['todo', 'انجام‌نشده'], ['done', 'تمام‌شده']].map(([v, t]) => `<button data-st="${v}">${t}</button>`).join('')}</div></div>
