@@ -68,9 +68,9 @@ const LAB_FOR = {
   'ccna-device-security': ['ccna-ssh', 'ccna-port-security', 'ccna-ssh-v2', 'ccna-aaa-local'],
   'ccna-ipv6': ['ccna-ipv6'],
   'ccnp-ospf-advanced': ['ccnp-ospf-tuning', 'ccnp-ospf-v3', 'ccnp-bfd-ospf', 'ccnp-ospf-summary'],
-  'ccnp-eigrp': ['ccnp-eigrp', 'ccnp-eigrp-tuning'],
+  'ccnp-eigrp': ['ccnp-eigrp', 'ccnp-eigrp-tuning', 'ccnp-eigrp-config'],
   'ccnp-hsrp': ['ccnp-hsrp', 'ccnp-hsrp-basic', 'ccnp-vrrp-ipv6'],
-  'ccnp-bgp': ['ccnp-bgp', 'ccnp-bgp-ebgp', 'ccnp-bgp-local-pref'],
+  'ccnp-bgp': ['ccnp-bgp', 'ccnp-bgp-ebgp', 'ccnp-bgp-local-pref', 'ccnp-bgp-route-reflector'],
   'ccnp-route-control': ['ccnp-route-map', 'ccnp-pbr', 'ccnp-route-map-filter'],
   'ccnp-dmvpn': ['ccnp-dmvpn'],
   'ccnp-vrrp': ['ccnp-vrrp-ipv6'],
@@ -104,9 +104,9 @@ const LAB_FOR = {
   'mtcewe-switch-qos-port': ['cewe-switch-voip-priority'],
   'ccna-wireless-qos': [],
   'ccna-cdp-lldp': ['ccna-cdp-neighbors', 'ccna-lldp-neighbors'],
-  'ccna-dhcp-server': ['ccna-dhcp-pool', 'ccna-dhcp-helper'],
+  'ccna-dhcp-server': ['ccna-dhcp-pool', 'ccna-dhcp-helper', 'ccna-dhcp-relay-config'],
   'ccna-port-security': ['ccna-port-security-basic', 'ccna-port-security-sticky'],
-  'ccna-hsrp': ['ccna-hsrp-gateway', 'ccna-hsrp-verify'],
+  'ccna-hsrp': ['ccna-hsrp-gateway', 'ccna-hsrp-verify', 'ccna-hsrp-config'],
   'sec-tls-crypto-attack': ['sec-hardening-tls-service', 'sec-hardening-tls-policy'],
   'sec-wifi-wpa-attack': ['sec-hardening-wifi-wpa3'],
   'sec-web-attack': ['sec-hardening-tls-service'],
@@ -151,14 +151,14 @@ const LAB_FOR = {
   'sec-hardening-checklist': ['attack-firewall-input-hardening', 'attack-log-monitoring', 'sec-cisco-storm-control', 'sec-cisco-aaa-login-attack', 'sec-cisco-dhcp-snooping-verify', 'sec-cisco-l2-hardening-summary'],
   'ccna-etherchannel-lacp': ['ccna-etherchannel-lacp', 'ccna-etherchannel-trunk'],
   'ccna-dhcp-snooping': ['ccna-dhcp-snooping-basic', 'ccna-dai-arp-inspection'],
-  'ccna-ipv6-slaac': ['ccna-ipv6-addressing', 'ccna-ipv6-slaac-ra'],
+  'ccna-ipv6-slaac': ['ccna-ipv6-addressing', 'ccna-ipv6-slaac-ra', 'ccna-ipv6-slaac-config'],
   'ccna-syslog-ntp': ['ccna-syslog-server', 'ccna-ntp-client'],
-  'ccna-snmp-netflow': ['ccna-snmp-v3-config', 'ccna-netflow-export'],
+  'ccna-snmp-netflow': ['ccna-snmp-v3-config', 'ccna-netflow-export', 'ccna-snmp-config'],
   'ccna-aaa-tacacs': ['ccna-aaa-new-model'],
-  'ccnp-ospf-nssa': ['ccnp-ospf-stub-area', 'ccnp-ospf-nssa-area'],
-  'ccnp-bgp-communities': ['ccnp-bgp-community-set', 'ccnp-bgp-community-match'],
-  'ccnp-vrf': ['ccnp-vrf-lite'],
-  'ccnp-bfd': ['ccnp-bfd-ospf'],
+  'ccnp-ospf-nssa': ['ccnp-ospf-stub-area', 'ccnp-ospf-nssa-area', 'ccnp-ospf-nssa-config'],
+  'ccnp-bgp-communities': ['ccnp-bgp-community-set', 'ccnp-bgp-community-match', 'ccnp-bgp-communities-config'],
+  'ccnp-vrf': ['ccnp-vrf-lite', 'ccnp-vrf-lite-config'],
+  'ccnp-bfd': ['ccnp-bfd-ospf', 'ccnp-bfd-config'],
   'ccnp-mpls': ['ccnp-mpls-ldp'],
   'ccna-qos': ['ccnp-qos-marking'],
   'ccnp-route-control': ['ccnp-route-map', 'ccnp-pbr', 'ccnp-route-map-filter', 'ccnp-dmvpn'],
@@ -274,5 +274,5 @@ async function lesson(slug) {
   draw();
 }
 
-const route = () => { document.title = 'آکادمی میکروتیک'; const s = location.hash.slice(2); document.querySelectorAll('nav a').forEach(x => x.classList.toggle('cur', x.getAttribute('href') === '#/' + s.split('/')[0])); s === 'about' ? aboutPage() : s === 'project' ? projectPage() : s === 'profile' ? profilePage() : s === 'cert' ? certPage() : s === 'admin' ? adminPage() : s === 'exam' ? examPage() : s === 'login' ? loginPage() : s === 'board' ? board() : s === 'lab' ? labHome() : s.startsWith('lab/') ? labRun(s.slice(4)) : s ? lesson(s) : home(); window.scrollTo(0, 0); };
+const route = () => { document.title = 'آکادمی میکروتیک'; const s = location.hash.slice(2); document.querySelectorAll('nav a').forEach(x => x.classList.toggle('cur', x.getAttribute('href') === '#/' + s.split('/')[0])); s === 'about' ? aboutPage() : s === 'project' ? projectPage() : s === 'sandbox' ? sandboxPage() : s === 'profile' ? profilePage() : s === 'cert' ? certPage() : s === 'admin' ? adminPage() : s === 'exam' ? examPage() : s === 'login' ? loginPage() : s === 'board' ? board() : s === 'lab' ? labHome() : s.startsWith('lab/') ? labRun(s.slice(4)) : s ? lesson(s) : home(); window.scrollTo(0, 0); };
 addEventListener('hashchange', route); route();
