@@ -1,11 +1,4 @@
 const stars = sl => { const n = jget('stars', {})[sl]; return n ? '⭐'.repeat(n) : ''; };
-// تطابق مستقل از ترتیب پارامترها: مسیر دستور باید یکی باشد و همه‌ی پارامترهای راهنما در دستور کاربر باشند
-const cmdToks = s => (s.replace(/^\s*\//, '').match(/[^\s=]+="[^"]*"|"[^"]*"|\S+/g) || []).map(t => t.toLowerCase());
-function sameCmd(v, hint) {
-  const a = cmdToks(v), b = cmdToks(hint);
-  const path = t => { const p = []; for (const x of t) { if (x.includes('=')) break; p.push(x); } return p.join(' '); };
-  return path(a) === path(b) && b.every(x => a.includes(x));
-}
 const labDone = () => jget('labs', []);
 
 async function labHome() {
@@ -21,6 +14,7 @@ async function labHome() {
   const saved = jget('labFilter', {}), F = { q: '', st: ['all', 'todo', 'done'].includes(saved.st) ? saved.st : 'all', cat: cats.some(c => c.id === saved.cat) ? saved.cat : 'all' };
   const colorOf = m => PALETTE[Math.max(0, [...CATS, FINAL_CAT, OTHER_CAT].findIndex(c => c.id === catOf(m).id)) % 8];
   app.innerHTML = `<h1>🧪 آزمایشگاه شبکه</h1><p class="lead">دستور بزن و شبکه را زنده کن. هر دستور درست، یک دستگاه را بیدار می‌کند.</p>
+  <p><a class="btn ghost" href="#/sandbox">🧫 تمرین آزاد (بدون هدف، بدون امتیاز)</a></p>
   <div class="medal"><b>${medal}</b> · ${finished} از ${ss.length} ماموریت<div class="bar"><i style="width:${p * 100}%"></i></div><small>${got} از ${max} ستاره</small></div>
   <div class="labbar"><input id="lq" class="search" type="search" placeholder="جستجوی ماموریت…" aria-label="جستجوی ماموریت" autocomplete="off">
     <div class="seg" role="group" aria-label="وضعیت">${[['all', 'همه'], ['todo', 'انجام‌نشده'], ['done', 'تمام‌شده']].map(([v, t]) => `<button data-st="${v}">${t}</button>`).join('')}</div></div>
@@ -107,7 +101,7 @@ async function labRun(slug) {
     app.innerHTML = `<a href="#/lab">← آزمایشگاه</a><h1>${S.icon} ${S.title}</h1>
     <div class="bar"><i style="width:${i / S.steps.length * 100}%"></i></div>
     <div class="stage"><svg viewBox="0 0 640 330" role="img" aria-label="نقشه‌ی شبکه">${GRID}${lines}${S.nodes.map(n => labDev(n, on.has(n.id), fresh.includes(n.id))).join('')}${tags}</svg></div>
-    <div class="bubble">🐙 ${say}</div>
+    <div class="bubble" role="status" aria-live="polite">🐙 ${say}</div>
     ${fin ? `<div class="win">🏆 ماموریت کامل شد! ${'⭐'.repeat(st3)}<br><small>${pen === 0 ? 'بدون هیچ اشتباه و راهنما!' : pen + ' اشتباه یا راهنما'}</small><br><a href="#/lab">ماموریت بعدی</a></div>` : `
     <p class="goal"><b>هدف ${i + 1} از ${S.steps.length}:</b> ${S.steps[i].goal}</p>
     <div class="term" dir="ltr">${log.slice(-4).map(e => `<div class="ok">${esc(e.p)} ${esc(e.c)}</div>`).join('')}
@@ -125,15 +119,15 @@ async function labRun(slug) {
       const v = inp.value.trim().replace(/\s+/g, ' '), st = S.steps[i];
       if (v) hist.push(v);
       // «اشتباه رایج» همیشه اولویت دارد: دستوری که یکی از الگوهای wrong را داشته باشد درست نیست، حتی اگر همه‌ی پارامترهای راهنما را هم داشته باشد
-      const hit = (st.wrong || []).find(x => new RegExp(x.re, 'i').test(v));
-      if (!hit && (new RegExp(st.expect, 'i').test(v) || sameCmd(v, st.hint))) {
+      const { ok, wrong: hit } = stepOk(st, v);
+      if (ok) {
         fresh = st.win.nodes.filter(n => !on.has(n));
         st.win.nodes.forEach(n => on.add(n)); st.win.links.forEach(l => lk.add(key(...l)));
         ((st.win.off || {}).nodes || []).forEach(n => on.delete(n)); ((st.win.off || {}).links || []).forEach(l => lk.delete(key(...l)));
         say = st.say; log.push({ p: promptOf(st), c: v }); i++;
         if (i >= S.steps.length) {
-          const sc = JSON.parse(localStorage.getItem('stars') || '{}'), n = pen === 0 ? 3 : pen <= 3 ? 2 : 1;
-          sc[slug] = Math.max(sc[slug] || 0, n); localStorage.setItem('stars', JSON.stringify(sc)); pushScore(slug, n);
+          const sc = JSON.parse(localStorage.getItem('stars') || '{}'), n = starsOf(pen);
+          sc[slug] = Math.max(sc[slug] || 0, n); localStorage.setItem('stars', JSON.stringify(sc)); pushScore(slug, n, { cmds: log.map(e => e.c), pen });
           localStorage.setItem('labs', JSON.stringify([...new Set([...labDone(), slug])]));
         }
       } else {
