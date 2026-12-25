@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: یکپارچگی داده‌ها
+        run: npm run check
+      - name: تست‌های واحد
+        run: npm test
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: data
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      MONGO_URI: mongodb://127.0.0.1:27017/mikrotik_academy_ci
+      PORT: 3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: راه‌اندازی سرور
+        run: |
+          node server.js > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/healthz > /dev/null && break
+            sleep 2
+          done
+          cat server.log
+      - name: آزمون دودی
+        run: npm run smoke
+      - name: لاگ سرور در صورت خطا
+        if: failure()
+        run: cat server.log
