@@ -47,7 +47,7 @@ const lessons = [
 
 const all = lessons.concat(require('./lessons2'), require('./lessons3'), require('./lessons4'), require('./lessons5'), require('./lessons6'), require('./lessons7'), require('./lessons8'), require('./lessons9'), require('./lessons10'), require('./lessons11'), require('./lessons12'), require('./lessons13'), require('./lessons14'), require('./lessons15'), require('./lessons16'), require('./lessons18'), require('./lessons19'), require('./lessons20'), require('./lessons21'), require('./lessons22'), require('./lessons22b'), require('./lessons23'), require('./lessons23b'), require('./lessons24'), require('./lessons24b'), require('./lessons24c'));
 module.exports = async () => {
-  await Lesson.bulkWrite(all.map(l => ({ updateOne: { filter: { slug: l.slug }, update: { $setOnInsert: l }, upsert: true } })));
+  await Lesson.bulkWrite(all.map(l => ({ updateOne: { filter: { slug: l.slug }, update: { $set: Object.assign({}, l, { scene: l.scene, steps: l.steps, quiz: l.quiz }) }, upsert: true } })));
   console.log('Lessons synced:', all.length);
 };
 module.exports.all = all;
