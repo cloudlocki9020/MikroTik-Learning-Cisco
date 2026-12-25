@@ -11,12 +11,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#app">پرش به محتوای اصلی</a>
 <div class="topbg"></div>
 <div class="shell">
-  <aside class="side">
+  <aside class="side" role="navigation" aria-label="منوی اصلی">
     <a class="logo" href="#/"><i>🐙</i><span>آکادمی<br>میکروتیک</span></a>
     <button id="palbtn" class="searchbtn" aria-label="جستجوی سریع (Ctrl+K)"><i data-icon="search"></i><span>جستجو…</span><kbd>Ctrl K</kbd></button>
-    <nav>
+    <nav role="list">
       <a href="#/"><i data-icon="home"></i><span>مسیر یادگیری</span></a>
       <a href="#/lab"><i data-icon="lab"></i><span>آزمایشگاه</span></a>
       <a href="#/exam"><i data-icon="exam"></i><span>آزمون</span></a>
@@ -32,18 +33,20 @@
       <div class="foot-btns"><button id="help" class="themebtn" data-icon="help" aria-label="راهنمای سایت"></button><button id="theme" class="themebtn" data-icon="moon" aria-label="تغییر تم روشن و تاریک"></button></div>
     </div>
   </aside>
-  <main id="app"></main>
+  <main id="app" tabindex="-1" aria-live="polite"></main>
 </div>
 <script src="icons.js"></script>
 <script src="theme.js"></script>
 <script src="auth.js"></script>
 <script src="cats.js"></script>
+<script src="cmd.js"></script>
 <script src="lab.js"></script>
 <script src="exam.js"></script>
 <script src="admin.js"></script>
 <script src="profile.js"></script>
 <script src="about.js"></script>
 <script src="project.js"></script>
+<script src="sandbox.js"></script>
 <script src="feedback.js"></script>
 <script src="app.js"></script>
 <script src="onboarding.js"></script>
