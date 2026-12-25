@@ -3,7 +3,7 @@ const PAL = { items: null };
 async function palItems() {
   if (PAL.items) return PAL.items;
   const [ls, ms] = await Promise.all([fetch('/api/lessons').then(r => r.json()).catch(() => []), fetch('/api/scenarios').then(r => r.json()).catch(() => [])]);
-  const pages = [['مسیر یادگیری (خانه)', '#/', '🏠'], ['آزمایشگاه', '#/lab', '🧪'], ['آزمون MTCNA', '#/exam', '📝'], ['پیشرفت من', '#/profile', '📈'], ['جدول امتیازات', '#/board', '🏆'], ['سرفصل‌های دوره', '#/about', '📋'], ['گواهی پایان دوره', '#/cert', '🎓']];
+  const pages = [['مسیر یادگیری (خانه)', '#/', '🏠'], ['آزمایشگاه', '#/lab', '🧪'], ['آزمون MTCNA', '#/exam', '📝'], ['پیشرفت من', '#/profile', '📈'], ['جدول امتیازات', '#/board', '🏆'], ['سرفصل‌های دوره', '#/about', '📋'], ['درباره‌ی پروژه', '#/project', '🧑‍🍳'], ['گواهی پایان دوره', '#/cert', '🎓']];
   const items = [...pages.map(([t, href, icon]) => ({ t, sub: 'صفحه', href, icon, x: '' })),
     ...(Array.isArray(ls) ? ls : []).map(l => ({ t: l.title, sub: 'درس · ' + l.level, href: '#/' + l.slug, icon: '📖', x: l.summary })),
     ...(Array.isArray(ms) ? ms : []).map(m => ({ t: m.title, sub: 'ماموریت' + (m.n ? ' · ' + m.n + ' مرحله' : ''), href: '#/lab/' + m.slug, icon: m.icon || '🧪', x: m.story }))];
