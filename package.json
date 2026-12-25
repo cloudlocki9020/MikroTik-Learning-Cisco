@@ -4,7 +4,9 @@
   "scripts": {
     "start": "node server.js",
     "check": "node scripts/check-data.js",
-    "smoke": "node scripts/smoke-test.js"
+    "test": "node --test scripts/data.test.js",
+    "smoke": "node scripts/smoke-test.js",
+    "bump": "node scripts/bump-sw.js"
   },
   "dependencies": {
     "express": "^4.19.2",
