@@ -11,7 +11,7 @@ module.exports = [
     { title: 'ساخت اینترفیس VLAN', text: 'روی bridge یا یک پورت، اینترفیس VLAN با شماره‌ی دلخواه بسازید و به آن IP بدهید.', say: 'هر VLAN دروازه‌ی خودش را دارد.', cmd: '/interface vlan add name=vlan10 vlan-id=10 interface=bridge1\n/ip address add address=10.10.10.1/24 interface=vlan10', hop: ['r'] },
     { title: 'جداسازی با فایروال', text: 'برای اینکه مهمان‌ها به شبکه‌ی داخلی نرسند، ترافیک بین VLANها را در chain=forward ببندید.', say: 'مهمان؟ فقط اینترنت!', cmd: '/ip firewall filter add chain=forward in-interface=vlan20 out-interface=vlan10 action=drop', hop: ['b', 'r'] }
   ],
-  quiz: [{ q: 'برچسب VLAN در کدام استاندارد تعریف شده است؟', options: ['802.1Q', '802.11', '802.3'], answer: 0, why: '802.1Q استاندارد VLAN tagging است.' }] },
+  quiz: [{ q: 'برچسب VLAN در کدام استاندارد تعریف شده است؟', options: ['802.1Q', '802.11', '802.3'], answer: 0, why: '802.1Q استاندارد VLAN tagging است.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["VLAN", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «VLAN» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 13, slug: 'port-forward', title: 'Port Forward و dst-nat', level: 'MTCNA · بخش ۱۳',
   summary: 'چطور سروری که داخل شبکه است از اینترنت در دسترس شود.',
@@ -21,7 +21,7 @@ module.exports = [
     { title: 'قانون dst-nat', text: 'در chain=dstnat مشخص کنید ترافیک TCP پورت ۸۰ ورودی از ether1 به IP سرور برود.', say: 'پورت ۸۰؟ برو سمت 192.168.88.10!', cmd: '/ip firewall nat add chain=dstnat protocol=tcp dst-port=80 in-interface=ether1 action=dst-nat to-addresses=192.168.88.10 to-ports=80', hop: ['i', 'r', 's'] },
     { title: 'اجازه در فایروال', text: 'اگر فایروال forward را بسته‌اید، باید ترافیک dstnat را صریحاً مجاز کنید.', say: 'فایروال هم باید بداند این بسته مجاز است.', cmd: '/ip firewall filter add chain=forward connection-nat-state=dstnat action=accept', hop: ['s', 'r', 'i'] }
   ],
-  quiz: [{ q: 'قانون Port Forward در کدام chain NAT نوشته می‌شود؟', options: ['srcnat', 'dstnat', 'output'], answer: 1, why: 'تغییر آدرس مقصد بسته‌های ورودی در dstnat است.' }] },
+  quiz: [{ q: 'قانون Port Forward در کدام chain NAT نوشته می‌شود؟', options: ['srcnat', 'dstnat', 'output'], answer: 1, why: 'تغییر آدرس مقصد بسته‌های ورودی در dstnat است.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["Port Forward و dst-nat", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «Port Forward و dst-nat» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 14, slug: 'hotspot-pppoe', title: 'Hotspot و PPPoE', level: 'MTCNA · بخش ۱۴',
   summary: 'دو روش احراز هویت کاربران: صفحه‌ی ورود مرورگر (Hotspot) و اتصال با نام کاربری (PPPoE).',
@@ -31,7 +31,7 @@ module.exports = [
     { title: 'PPPoE', text: 'اتصال با نام کاربری و رمز در لایه ۲ ساخته می‌شود. ISPها از آن برای مشترک‌ها استفاده می‌کنند و هر مشترک IP و سرعت اختصاصی می‌گیرد.', say: 'هر مشترک یک حساب دارد.', cmd: '/ppp secret add name=user1 password=pass1 service=pppoe profile=pppoe-prof', hop: ['a', 'r', 'i'] },
     { title: 'محدودیت سرعت', text: 'در پروفایل Hotspot یا PPP می‌توانید rate-limit بگذارید تا سرعت هر کاربر به‌صورت خودکار محدود شود.', say: 'سرعت عادلانه برای همه.', cmd: '/ip hotspot user profile set default rate-limit=2M/5M', hop: ['i', 'r', 'a'] }
   ],
-  quiz: [{ q: 'کدام یک صفحه‌ی ورود در مرورگر نشان می‌دهد؟', options: ['Hotspot', 'PPPoE', 'DHCP'], answer: 0, why: 'Hotspot کاربر را به صفحه‌ی لاگین وب هدایت می‌کند.' }] },
+  quiz: [{ q: 'کدام یک صفحه‌ی ورود در مرورگر نشان می‌دهد؟', options: ['Hotspot', 'PPPoE', 'DHCP'], answer: 0, why: 'Hotspot کاربر را به صفحه‌ی لاگین وب هدایت می‌کند.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["Hotspot و PPPoE", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «Hotspot و PPPoE» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 15, slug: 'failover', title: 'Failover دو ISP', level: 'MTCNA · بخش ۱۵',
   summary: 'با دو خط اینترنت، قطع شدن یکی را بدون قطعی کاربران مدیریت می‌کنیم.',
@@ -41,5 +41,5 @@ module.exports = [
     { title: 'تشخیص قطعی', text: 'تا وقتی gateway پاسخ ping می‌دهد، مسیر فعال است. با check-gateway=ping روتر قطع شدن خط را متوجه می‌شود و مسیر پشتیبان را فعال می‌کند.', say: 'اگر پینگ جواب نداد، سراغ ISP دوم می‌روم.', cmd: '/ip route set [find gateway=192.168.1.1] check-gateway=ping', hop: ['r', 'i1', 'r'] },
     { title: 'سوئیچ خودکار', text: 'وقتی ISP اصلی قطع شود، ترافیک خودکار از مسیر پشتیبان می‌رود و با برگشت خط اصلی، دوباره به آن بازمی‌گردد.', say: 'خط اصلی قطع شد؟ مشکلی نیست!', cmd: '/ip route print', hop: ['p', 'r', 'i2'] }
   ],
-  quiz: [{ q: 'کدام مسیر انتخاب می‌شود؟', options: ['distance کوچک‌تر', 'distance بزرگ‌تر', 'هر دو همزمان'], answer: 0, why: 'distance کمتر یعنی اولویت بیشتر.' }] }
+  quiz: [{ q: 'کدام مسیر انتخاب می‌شود؟', options: ['distance کوچک‌تر', 'distance بزرگ‌تر', 'هر دو همزمان'], answer: 0, why: 'distance کمتر یعنی اولویت بیشتر.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["Failover دو ISP", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «Failover دو ISP» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] }
 ];
