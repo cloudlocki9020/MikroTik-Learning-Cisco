@@ -4,6 +4,7 @@ const Lesson = require('./models/Lesson');
 const Scenario = require('./models/Scenario');
 const User = require('./models/User');
 const Question = require('./models/Question');
+const { stepOk, starsOf } = require('./public/cmd.js');
 const Feedback = require('./models/Feedback');
 const Setting = require('./models/Setting');
 const quizLib = require('./lib/quiz');
@@ -115,10 +116,22 @@ app.post('/api/lessons/:slug/check', limit(120, 15 * 60e3), async (req, res) => 
   res.json({ ok: r.ok, why: r.why, done });
 });
 app.post('/api/score', auth, async (req, res) => {
-  const { slug, stars } = req.body, n = Number(stars);
-  if (typeof slug !== 'string' || !(n >= 1 && n <= 3) || !await Scenario.exists({ slug })) return res.status(400).json({ error: 'امتیاز نامعتبر' });
-  await User.updateOne({ _id: req.user._id }, { $max: { ['stars.' + slug]: n } });   // اتمیک، و فقط بهترین نتیجه می‌ماند
-  touch(req.user); await req.user.save(); res.json({ ok: true });
+  const { slug, stars, cmds, pen } = req.body, n = Number(stars);
+  if (typeof slug !== 'string' || !(n >= 1 && n <= 3)) return res.status(400).json({ error: 'امتیاز نامعتبر' });
+  const sc = await Scenario.findOne({ slug });
+  if (!sc) return res.status(400).json({ error: 'امتیاز نامعتبر' });
+  // بازبینی دستورها: اگر کاربر دستورهای مراحل را بفرستد، خود سرور درستی‌شان را می‌سنجد و سقف امتیاز را تعیین می‌کند
+  let cap = 3;
+  if (Array.isArray(cmds)) {
+    const steps = sc.steps || [];
+    if (cmds.length !== steps.length) return res.status(400).json({ error: 'فهرست دستورها با مراحل ماموریت نمی‌خواند' });
+    for (let i = 0; i < steps.length; i++) if (!stepOk(steps[i], String(cmds[i] || '').trim()).ok) return res.status(400).json({ error: 'دستوری با هدف مرحله نمی‌خواند' });
+    const p = Number.isInteger(pen) && pen >= 0 ? pen : 0;
+    cap = Math.min(3, starsOf(p));          // سقف از روی اشتباه/راهنمای اعلام‌شده؛ بیشتر از آن قابل ادعا نیست
+  }
+  const final = Math.min(n, cap);
+  await User.updateOne({ _id: req.user._id }, { $max: { ['stars.' + slug]: final } });   // اتمیک، و فقط بهترین نتیجه می‌ماند
+  touch(req.user); await req.user.save(); res.json({ ok: true, stars: final });
 });
 app.get('/api/leaderboard', async (_, res) => {
   const us = await User.find({}, 'username stars');
@@ -319,7 +332,7 @@ mongoose.connect(URI).then(async () => {
   await require('./seed')();
   const qd = require('./questions');
   await Question.collection.bulkWrite(qd.map(x => ({ updateOne: { filter: { q: x.q }, update: { $setOnInsert: x }, upsert: true } })));
-  await Scenario.collection.bulkWrite(require('./scenarios').concat(require('./scenarios2'), require('./scenarios3'), require('./scenarios4'), require('./scenarios5'), require('./scenarios6'), require('./scenarios7'), require('./scenarios8'), require('./scenarios9'), require('./scenarios10'), require('./scenarios11'), require('./scenarios12'), require('./scenarios13'), require('./scenarios14'), require('./scenarios15'), require('./scenarios16'), require('./scenarios17'), require('./scenarios18'), require('./scenarios19'), require('./scenarios20'), require('./scenarios21'), require('./scenarios22'), require('./scenarios23'), require('./scenarios24'), require('./scenarios25'), require('./scenarios26'), require('./scenarios27'), require('./scenarios28'), require('./scenarios29'), require('./scenarios30'), require('./scenarios31'), require('./scenarios32'), require('./scenarios33'), require('./scenarios34'), require('./scenarios35'), require('./scenarios36')).map(x => ({ updateOne: { filter: { slug: x.slug }, update: { $setOnInsert: x }, upsert: true } })));
+  await Scenario.collection.bulkWrite(require('./scenarios').concat(require('./scenarios2'), require('./scenarios3'), require('./scenarios4'), require('./scenarios5'), require('./scenarios6'), require('./scenarios7'), require('./scenarios8'), require('./scenarios9'), require('./scenarios10'), require('./scenarios11'), require('./scenarios12'), require('./scenarios13'), require('./scenarios14'), require('./scenarios15'), require('./scenarios16'), require('./scenarios17'), require('./scenarios18'), require('./scenarios19'), require('./scenarios20'), require('./scenarios21'), require('./scenarios22'), require('./scenarios23'), require('./scenarios24'), require('./scenarios25'), require('./scenarios26'), require('./scenarios27'), require('./scenarios28'), require('./scenarios29'), require('./scenarios30'), require('./scenarios31'), require('./scenarios32'), require('./scenarios33'), require('./scenarios34'), require('./scenarios35'), require('./scenarios36'), require('./scenarios37')).map(x => ({ updateOne: { filter: { slug: x.slug }, update: { $setOnInsert: x }, upsert: true } })));
   if (mail.configured()) {                       // ارسال خودکار خلاصه‌ی هفتگی؛ اولین اجرا فقط نقطه‌ی شروع را ثبت می‌کند
     const tick = async () => {
       try {
