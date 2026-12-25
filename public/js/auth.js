@@ -74,7 +74,7 @@ function loginPage() {
 async function board() {
   const rows = await (await fetch('/api/leaderboard')).json();
   app.innerHTML = `<h1>🏆 جدول امتیازات</h1>` + (rows.length
-    ? `<ol class="board">${rows.map((r, i) => `<li><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${r.username}</span><span>${r.total} ⭐ · ${r.missions} ماموریت</span></li>`).join('')}</ol>`
+    ? `<ol class="board">${rows.map((r, i) => `<li><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(r.username)}</span><span>${r.total} ⭐ · ${r.missions} ماموریت</span></li>`).join('')}</ol>`
     : '<p>هنوز کسی امتیاز نگرفته. اولین نفر شما باشید!</p>') + (tok() ? '' : '<p><a href="#/login">وارد شوید</a> تا امتیازتان ثبت شود.</p>');
 }
 refreshMe();

@@ -1,4 +1,3 @@
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function api(m, u, b) {
   const r = await fetch(u, { method: m, headers: hdr(), body: b ? JSON.stringify(b) : undefined });
   const d = await r.json().catch(() => ({}));
