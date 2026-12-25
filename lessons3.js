@@ -11,7 +11,7 @@ module.exports = [
     { title: 'DNS روتر', text: 'روتر می‌تواند سؤال‌های DNS کاربران را جواب دهد و در cache نگه دارد. گزینه‌ی allow-remote-requests را فعال کنید.', say: 'google.com؟ جوابش را از قبل دارم!', cmd: '/ip dns set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes', hop: ['a', 'r', 'i', 'r', 'a'] },
     { title: 'رکورد ایستا', text: 'برای سرور داخلی یک نام دلخواه بسازید تا کاربران به‌جای IP از نام استفاده کنند.', say: 'nas.lan یعنی ۱۹۲.۱۶۸.۸۸.۱۰.', cmd: '/ip dns static add name=nas.lan address=192.168.88.10', hop: ['r'] }
   ],
-  quiz: [{ q: 'ARP چه چیزی را پیدا می‌کند؟', options: ['MAC از روی IP', 'IP از روی نام', 'پورت از روی IP'], answer: 0, why: 'ARP آدرس MAC متناظر با یک IP را در همان شبکه می‌یابد.' }] },
+  quiz: [{ q: 'ARP چه چیزی را پیدا می‌کند؟', options: ['MAC از روی IP', 'IP از روی نام', 'پورت از روی IP'], answer: 0, why: 'ARP آدرس MAC متناظر با یک IP را در همان شبکه می‌یابد.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["ARP و DNS", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «ARP و DNS» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 10, slug: 'vpn-wireguard', title: 'تونل و VPN با WireGuard', level: 'MTCNA · بخش ۱۰',
   summary: 'دو شبکه‌ی دور از هم را با یک تونل رمزشده مثل یک شبکه‌ی واحد کنیم.',
@@ -21,7 +21,7 @@ module.exports = [
     { title: 'تعریف Peer', text: 'کلید عمومی طرف مقابل، آدرس endpoint و شبکه‌هایی که از تونل رد می‌شوند (allowed-address) را بدهید.', say: 'فقط ۱۰.۸.۰.۰/۲۴ را از تونل بفرست.', cmd: '/interface wireguard peers add interface=wg1 public-key="کلید-عمومی-طرف-مقابل" endpoint-address=1.2.3.4 endpoint-port=13231 allowed-address=10.8.0.0/24', hop: ['r1', 'i', 'r2'] },
     { title: 'IP و فایروال', text: 'به تونل IP بدهید و پورت UDP 13231 را در فایروال روی WAN باز کنید.', say: 'تونل آماده است. بسته‌ها رمز می‌شوند.', cmd: '/ip address add address=10.8.0.1/24 interface=wg1\n/ip firewall filter add chain=input protocol=udp dst-port=13231 action=accept', hop: ['a', 'r1', 'i', 'r2'] }
   ],
-  quiz: [{ q: 'WireGuard از چه پروتکلی در لایه ۴ استفاده می‌کند؟', options: ['TCP', 'UDP', 'ICMP'], answer: 1, why: 'WireGuard روی UDP کار می‌کند؛ پیش‌فرض MikroTik پورت 13231 است.' }] },
+  quiz: [{ q: 'WireGuard از چه پروتکلی در لایه ۴ استفاده می‌کند؟', options: ['TCP', 'UDP', 'ICMP'], answer: 1, why: 'WireGuard روی UDP کار می‌کند؛ پیش‌فرض MikroTik پورت 13231 است.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["تونل و VPN با WireGuard", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «تونل و VPN با WireGuard» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 11, slug: 'tools-backup', title: 'ابزارها، لاگ و بکاپ', level: 'MTCNA · بخش ۱۱',
   summary: 'عیب‌یابی با Ping و Torch، خواندن لاگ و گرفتن بکاپ قبل از هر تغییر.',
@@ -31,5 +31,5 @@ module.exports = [
     { title: 'Torch و Log', text: 'Torch ترافیک زنده‌ی یک اینترفیس را به تفکیک IP و پورت نشان می‌دهد. لاگ هم رویدادها و خطاها را نگه می‌دارد.', say: 'ببین چه کسی پهنای‌باند می‌خورد!', cmd: '/tool torch interface=ether1\n/log print where topics~"firewall"', hop: ['a', 'r'] },
     { title: 'بکاپ و Export', text: 'Backup باینری برای بازگردانی روی همان روتر است. Export متن خوانا می‌دهد و بین دستگاه‌ها قابل انتقال است. قبل از هر تغییر مهم یکی بگیرید.', say: 'اول بکاپ، بعد تغییر!', cmd: '/system backup save name=before-change\n/export file=config-export', hop: ['r', 'a'] }
   ],
-  quiz: [{ q: 'کدام فایل برای انتقال تنظیمات بین دو مدل روتر بهتر است؟', options: ['Backup باینری', 'Export متنی', 'لاگ'], answer: 1, why: 'Export یک اسکریپت متنی است و بین مدل‌ها قابل استفاده است.' }] }
+  quiz: [{ q: 'کدام فایل برای انتقال تنظیمات بین دو مدل روتر بهتر است؟', options: ['Backup باینری', 'Export متنی', 'لاگ'], answer: 1, why: 'Export یک اسکریپت متنی است و بین مدل‌ها قابل استفاده است.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["ابزارها، لاگ و بکاپ", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «ابزارها، لاگ و بکاپ» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] }
 ];
