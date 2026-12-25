@@ -19,11 +19,11 @@ async function startExam(review, track) {
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const draw = () => {
     const q = qs[i];
-    app.innerHTML = `<div class="timer" id="t">⏱ ${fmt(left)}</div><h2>سؤال ${i + 1} از ${qs.length}</h2>
+    app.innerHTML = `<div class="timer" id="t">⏱ ${fmt(left)}</div><div class="qcard"><h2>سؤال ${i + 1} از ${qs.length}</h2>
     <div class="bar"><i style="width:${(i + 1) / qs.length * 100}%"></i></div>
     <p><b>${q.q}</b></p>${q.options.map((o, k) => `<button class="opt ${ans[q._id] === k ? 'sel' : ''}" data-k="${k}">${o}</button>`).join('')}
     <div class="nav"><button class="btn" id="pv" ${i ? '' : 'disabled'}>قبلی</button>
-    ${i < qs.length - 1 ? '<button class="btn" id="nx">بعدی</button>' : '<button class="btn" id="fin">پایان و کارنامه</button>'}</div>`;
+    ${i < qs.length - 1 ? '<button class="btn" id="nx">بعدی</button>' : '<button class="btn" id="fin">پایان و کارنامه</button>'}</div></div>`;
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => { ans[q._id] = +b.dataset.k; draw(); });
     document.getElementById('pv').onclick = () => { i--; draw(); };
     const nx = document.getElementById('nx'); if (nx) nx.onclick = () => { i++; draw(); };
