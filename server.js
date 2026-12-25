@@ -4,7 +4,7 @@ const Lesson = require('./models/Lesson');
 const Scenario = require('./models/Scenario');
 const User = require('./models/User');
 const Question = require('./models/Question');
-const { stepOk, starsOf } = require('./public/cmd.js');
+const { stepOk, starsOf } = require('./public/js/cmd.js');
 const Feedback = require('./models/Feedback');
 const Setting = require('./models/Setting');
 const quizLib = require('./lib/quiz');
@@ -330,9 +330,9 @@ app.use((err, req, res, next) => {
 const URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mikrotik_academy';
 mongoose.connect(URI).then(async () => {
   await require('./seed')();
-  const qd = require('./questions');
+  const qd = require('./content/questions/questions');
   await Question.collection.bulkWrite(qd.map(x => ({ updateOne: { filter: { q: x.q }, update: { $setOnInsert: x }, upsert: true } })));
-  await Scenario.collection.bulkWrite(require('./scenarios').concat(require('./scenarios2'), require('./scenarios3'), require('./scenarios4'), require('./scenarios5'), require('./scenarios6'), require('./scenarios7'), require('./scenarios8'), require('./scenarios9'), require('./scenarios10'), require('./scenarios11'), require('./scenarios12'), require('./scenarios13'), require('./scenarios14'), require('./scenarios15'), require('./scenarios16'), require('./scenarios17'), require('./scenarios18'), require('./scenarios19'), require('./scenarios20'), require('./scenarios21'), require('./scenarios22'), require('./scenarios23'), require('./scenarios24'), require('./scenarios25'), require('./scenarios26'), require('./scenarios27'), require('./scenarios28'), require('./scenarios29'), require('./scenarios30'), require('./scenarios31'), require('./scenarios32'), require('./scenarios33'), require('./scenarios34'), require('./scenarios35'), require('./scenarios36'), require('./scenarios37')).map(x => ({ updateOne: { filter: { slug: x.slug }, update: { $setOnInsert: x }, upsert: true } })));
+  await Scenario.collection.bulkWrite(require('./content/scenarios/scenarios').concat(require('./content/scenarios/scenarios2'), require('./content/scenarios/scenarios3'), require('./content/scenarios/scenarios4'), require('./content/scenarios/scenarios5'), require('./content/scenarios/scenarios6'), require('./content/scenarios/scenarios7'), require('./content/scenarios/scenarios8'), require('./content/scenarios/scenarios9'), require('./content/scenarios/scenarios10'), require('./content/scenarios/scenarios11'), require('./content/scenarios/scenarios12'), require('./content/scenarios/scenarios13'), require('./content/scenarios/scenarios14'), require('./content/scenarios/scenarios15'), require('./content/scenarios/scenarios16'), require('./content/scenarios/scenarios17'), require('./content/scenarios/scenarios18'), require('./content/scenarios/scenarios19'), require('./content/scenarios/scenarios20'), require('./content/scenarios/scenarios21'), require('./content/scenarios/scenarios22'), require('./content/scenarios/scenarios23'), require('./content/scenarios/scenarios24'), require('./content/scenarios/scenarios25'), require('./content/scenarios/scenarios26'), require('./content/scenarios/scenarios27'), require('./content/scenarios/scenarios28'), require('./content/scenarios/scenarios29'), require('./content/scenarios/scenarios30'), require('./content/scenarios/scenarios31'), require('./content/scenarios/scenarios32'), require('./content/scenarios/scenarios33'), require('./content/scenarios/scenarios34'), require('./content/scenarios/scenarios35'), require('./content/scenarios/scenarios36'), require('./content/scenarios/scenarios37')).map(x => ({ updateOne: { filter: { slug: x.slug }, update: { $setOnInsert: x }, upsert: true } })));
   if (mail.configured()) {                       // ارسال خودکار خلاصه‌ی هفتگی؛ اولین اجرا فقط نقطه‌ی شروع را ثبت می‌کند
     const tick = async () => {
       try {

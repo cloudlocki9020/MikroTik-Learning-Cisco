@@ -1,6 +1,6 @@
 // سرویس‌ورکر: درس‌ها و صفحه‌ها بعد از اولین بازدید بدون اینترنت هم باز می‌شوند
-const V = 'mk-v56';
-const STATIC = ['/', '/index.html', '/style.css', '/app.js', '/auth.js', '/cmd.js', '/lab.js', '/exam.js', '/admin.js', '/profile.js', '/about.js', '/project.js', '/sandbox.js', '/feedback.js', '/icons.js', '/cats.js', '/palette.js', '/theme.js', '/onboarding.js', '/pwa.js', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+const V = 'mk-v57';
+const STATIC = ['/', '/index.html', '/style.css', '/js/app.js', '/js/auth.js', '/js/cmd.js', '/js/lab.js', '/js/exam.js', '/js/admin.js', '/js/profile.js', '/js/about.js', '/js/project.js', '/js/sandbox.js', '/js/feedback.js', '/js/icons.js', '/js/cats.js', '/js/palette.js', '/js/theme.js', '/js/onboarding.js', '/js/pwa.js', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(STATIC)).then(() => self.skipWaiting()));

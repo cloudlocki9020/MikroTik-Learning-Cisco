@@ -105,14 +105,20 @@ docker compose up -d --build  # سایت روی پورت ۳۰۰۰، سلامت: 
 ## 🧭 ساختار پروژه (نقشه‌ی گنج)
 
 ```
-server.js            سرور، API و ثبت اولیه‌ی داده‌ها
-seed.js              درس‌های پایه (lessons2..24c.js درس‌های بعدی)
-scenarios*.js        ماموریت‌های آزمایشگاه (۱ تا ۳۶)
-questions*.js        بانک سؤال‌های آزمون (۱ تا ۲۹)
-models/              مدل‌های Mongoose
-public/              فرانت‌اند (app.js درس‌ها، lab.js آزمایشگاه، exam.js، admin.js، ...)
-scripts/             check-data.js و smoke-test.js
+server.js                سرور، API و ثبت اولیه‌ی داده‌ها
+seed.js                  درس‌های پایه + واردکردن lessons2..24c
+content/
+  lessons/               درس‌ها (lessons.js پایه + lessons2..24c)
+  scenarios/             ماموریت‌های آزمایشگاه (۱ تا ۳۷)
+  questions/             بانک سؤال‌های آزمون (questions.js + questions2..30)
+models/                  مدل‌های Mongoose
+lib/                     منطق مشترک سرور (quiz.js، digest.js، mail.js)
+public/                  فایل‌های استاتیک: index.html، style.css، manifest.json، sw.js، آیکون‌ها
+  js/                    کد فرانت‌اند (app.js درس‌ها، lab.js آزمایشگاه، exam.js، admin.js، ...)
+scripts/                 check-data.js، data.test.js، smoke-test.js، bump-sw.js
 ```
+
+> فایل‌های `content/*` با `require` از `seed.js`، `server.js` و اسکریپت‌ها خوانده می‌شوند؛ جابه‌جایی‌شان یعنی به‌روزکردن همان مسیرها.
 
 > **نکته‌ی مهم:** `seed.js` فقط چیزهای **جدید** را وارد دیتابیس می‌کند و موارد موجود را بازنویسی **نمی‌کند** (تا ویرایش‌های پنل مدیریت پاک نشود). پس اگر محتوای یک درس موجود را در فایل عوض کردی، روی دیتابیس قبلی اعمال نمی‌شود؛ از پنل مدیریت ویرایشش کن.
 
@@ -120,16 +126,16 @@ scripts/             check-data.js و smoke-test.js
 
 ## ✍️ افزودن محتوا
 
-### درس (`lessons*.js`)
+### درس (`content/lessons/lessons*.js`)
 ```js
 { order, slug, title, level: 'MTCNA · بخش n' | 'CCNA · ۶.۱', summary,
   scene: { nodes: [{id,label,x,y,type:'pc'|'router'|'cloud'}], links: [['a','b']] },
   steps: [{ title, text, say, cmd, hop: ['a','b'] }],   // hop = مسیر حرکت بسته در انیمیشن
   quiz: [{ q, options, answer, why }] }
 ```
-برچسب `level` تعیین می‌کند درس در کدام مسیر برود. برای لینک درس به ماموریت، `LAB_FOR` را در `public/app.js` ببین.
+برچسب `level` تعیین می‌کند درس در کدام مسیر برود. برای لینک درس به ماموریت، `LAB_FOR` را در `public/js/app.js` ببین.
 
-### ماموریت (`scenarios*.js`)
+### ماموریت (`content/scenarios/scenarios*.js`)
 ```js
 { order, slug, icon, title, story,
   nodes: [{id,label,type:'pc'|'router'|'cloud'|'server'|'phone'|'switch'|'cam',x,y}],
@@ -142,7 +148,7 @@ scripts/             check-data.js و smoke-test.js
 - مختصات نقشه در محدوده‌ی `640×330` است.
 - **ماموریت‌های سیسکو** با `vendor: 'cisco'` و یک `prompt` برای هر مرحله (`R1>`، `R1#`، `R1(config-if)#`، ...) نوشته می‌شوند تا ترمینال حالت‌های IOS را نشان دهد.
 
-### سؤال (`questions*.js`)
+### سؤال (`content/questions/questions*.js`)
 ```js
 Q(topic, q, options, answerIndex, why)
 ```
@@ -168,7 +174,7 @@ db.users.deleteMany({username:/^smoke_/}); db.feedbacks.deleteMany({text:/^\[smo
 
 - سایت را پشت **HTTPS** قرار بده (Caddy یا Nginx)؛ PWA و توکن ورود به آن نیاز دارند. `TRUST_PROXY=1` بگذار تا محدودیت تلاش ورود بر اساس IP واقعی کار کند.
 - **کش PWA:** فایل‌ها با روش «اول ذخیره‌شده، بعد به‌روزرسانی» ارائه می‌شوند. بعد از هر انتشار، عدد `V` را در بالای `public/sw.js` یکی بالا ببر (مثلاً `mk-v10` → `mk-v11`).
-- فایل جدیدی که به `public` اضافه می‌کنی و در `index.html` لود می‌شود باید در فهرست `STATIC` در `sw.js` هم بیاید؛ `npm run check` این را کنترل می‌کند.
+- فایل جدیدی که به `public/js` اضافه می‌کنی و در `index.html` لود می‌شود باید با مسیر `/js/...` در فهرست `STATIC` در `sw.js` هم بیاید؛ `npm run check` این را کنترل می‌کند.
 - فونت وزیرمتن از Google Fonts لود می‌شود. در شبکه‌ای که آن بسته است، فایل فونت را در `public/fonts` بگذار و `@font-face` اضافه کن.
 - پشتیبان‌گیری: دیتابیس `mikrotik_academy` را با `mongodump` نسخه‌برداری کن.
 

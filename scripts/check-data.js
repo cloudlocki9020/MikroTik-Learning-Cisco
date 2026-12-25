@@ -12,16 +12,16 @@ Module._load = function (req, ...a) { return /models[\\/]Lesson$/.test(req) ? { 
 const lessons = require(path.join(root, 'seed.js')).all;
 Module._load = origLoad;
 
-const load = re => fs.readdirSync(root).filter(f => re.test(f)).sort().flatMap(f => require(path.join(root, f)));
-const scenarios = load(/^scenarios\d*\.js$/), questions = require(path.join(root, 'questions.js')); // questions.js همه‌ی فایل‌های questionsN را در خود جمع می‌کند
+const load = (dir, re) => fs.readdirSync(dir).filter(f => re.test(f)).sort().flatMap(f => require(path.join(dir, f)));
+const scenarios = load(path.join(root, 'content/scenarios'), /^scenarios\d*\.js$/), questions = require(path.join(root, 'content/questions/questions.js')); // questions.js همه‌ی فایل‌های questionsN را در خود جمع می‌کند
 
 // تطابق مستقل از ترتیب، همان تابع lab.js
-const { sameCmd, cmdToks } = require(path.join(root, 'public/cmd.js'));
+const { sameCmd, cmdToks } = require(path.join(root, 'public/js/cmd.js'));
 
 section('سؤال‌ها');
 ok(Object.keys(questions).length === questions.length, 'آرایه‌ی سؤال‌ها خانه‌ی خالی دارد');
 // questions.js خانه‌های خالی را خودکار حذف می‌کند، پس هر فایل را جداگانه می‌سنجیم تا ویرگول اضافه دیده شود
-fs.readdirSync(root).filter(f => /^questions\d+\.js$/.test(f)).forEach(f => { const a = require(path.join(root, f)); ok(Object.keys(a).length === a.length, `${f}: آرایه خانه‌ی خالی دارد (ویرگول اضافه)`); });
+fs.readdirSync(path.join(root, 'content/questions')).filter(f => /^questions\d+\.js$/.test(f)).forEach(f => { const a = require(path.join(root, 'content/questions', f)); ok(Object.keys(a).length === a.length, `${f}: آرایه خانه‌ی خالی دارد (ویرگول اضافه)`); });
 const qs = questions.filter(Boolean);
 ok(new Set(qs.map(q => q.q)).size === qs.length, 'سؤال تکراری وجود دارد');
 qs.forEach((q, i) => {
@@ -110,17 +110,17 @@ scenarios.forEach(sc => sc.steps.forEach((st, i) => {
 }));
 
 section('پیوند درس ↔ ماموریت و سرفصل‌ها');
-const app = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'public/js/app.js'), 'utf8');
 const labFor = eval('({' + app.match(/const LAB_FOR = \{([\s\S]*?)\};/)[1] + '})');
 Object.entries(labFor).forEach(([l, ms]) => { lslugs.includes(l) || bad(`LAB_FOR: درس ناموجود ${l}`); ms.forEach(m => sslugs.includes(m) || bad(`LAB_FOR: ماموریت ناموجود ${m}`)); });
 const covered = new Set(Object.values(labFor).flat());
 sslugs.filter(s => !covered.has(s)).forEach(s => bad(`ماموریت ${s} از هیچ درسی لینک نمی‌شود`));
-const aboutSrc = fs.readFileSync(path.join(root, 'public/about.js'), 'utf8').split('async function aboutPage')[0];
+const aboutSrc = fs.readFileSync(path.join(root, 'public/js/about.js'), 'utf8').split('async function aboutPage')[0];
 const syl = eval('(()=>{' + aboutSrc + ';return SYLLABUS})()');
 syl.forEach(m => m.items.forEach(i => { (i.l || []).forEach(s => lslugs.includes(s) || bad(`سرفصل «${i.n}»: درس ناموجود ${s}`)); (i.m || []).forEach(s => sslugs.includes(s) || bad(`سرفصل «${i.n}»: ماموریت ناموجود ${s}`)); }));
 
 section('دسته‌بندی رابط کاربری (cats.js)');
-const ui = eval('(()=>{' + fs.readFileSync(path.join(root, 'public/cats.js'), 'utf8') + ';return { CATS, catOfMission, filterMissions, palFilter, norm, TRACKS, TRACK_SLUGS, trackOf }})()');
+const ui = eval('(()=>{' + fs.readFileSync(path.join(root, 'public/js/cats.js'), 'utf8') + ';return { CATS, catOfMission, filterMissions, palFilter, norm, TRACKS, TRACK_SLUGS, trackOf }})()');
 const catCount = {};
 ui.CATS.forEach(cat => cat.lessons.forEach(s => { catCount[s] = (catCount[s] || 0) + 1; if (!lslugs.includes(s)) bad(`cats.js: درس ناموجود ${s} در دسته‌ی «${cat.t}»`); }));
 lslugs.forEach(s => ok(catCount[s] === 1, `درس ${s} باید دقیقاً در یک دسته‌ی cats.js باشد (الان ${catCount[s] || 0})`));
@@ -143,7 +143,7 @@ const sw = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
 try { JSON.parse(fs.readFileSync(path.join(root, 'public/manifest.json'), 'utf8')); } catch { bad('manifest.json نامعتبر است'); }
 
 section('سینتکس فایل‌های جاوااسکریپت');
-const jsFiles = [...fs.readdirSync(root).filter(f => f.endsWith('.js')), ...['public', 'models', 'scripts'].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f))];
+const jsFiles = [...fs.readdirSync(root).filter(f => f.endsWith('.js')), ...['public', 'public/js', 'models', 'scripts', 'lib', 'content/lessons', 'content/scenarios', 'content/questions'].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f))];
 jsFiles.forEach(f => { const r = spawnSync(process.execPath, ['--check', path.join(root, f)], { encoding: 'utf8' }); if (r.status) bad(`${f}: ${r.stderr.split('\n')[0]}`); });
 console.log(`  ${jsFiles.length} فایل`);
 

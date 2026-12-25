@@ -4,10 +4,10 @@ const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), Module = require('module');
 
 const root = path.join(__dirname, '..');
-const { sameCmd, cmdToks, stepOk, starsOf } = require(path.join(root, 'public/cmd.js'));
+const { sameCmd, cmdToks, stepOk, starsOf } = require(path.join(root, 'public/js/cmd.js'));
 
 // بارگذاری cats.js (توابع خالص، بدون DOM)
-const catsSrc = fs.readFileSync(path.join(root, 'public/cats.js'), 'utf8');
+const catsSrc = fs.readFileSync(path.join(root, 'public/js/cats.js'), 'utf8');
 const { trackOf, catOfLesson, catOfMission, filterMissions, palFilter, norm, squash } =
   new Function(catsSrc + ';return { trackOf, catOfLesson, catOfMission, filterMissions, palFilter, norm, squash };')();
 
@@ -17,8 +17,8 @@ Module._load = function (req, ...a) { return /models[\\/]Lesson$/.test(req) ? { 
 const lessons = require(path.join(root, 'seed.js')).all;
 Module._load = origLoad;
 
-const scenarios = fs.readdirSync(root).filter(f => /^scenarios\d*\.js$/.test(f)).sort().flatMap(f => require(path.join(root, f)));
-const questions = require(path.join(root, 'questions.js')).filter(Boolean);
+const scenarios = fs.readdirSync(path.join(root, 'content/scenarios')).filter(f => /^scenarios\d*\.js$/.test(f)).sort().flatMap(f => require(path.join(root, 'content/scenarios', f)));
+const questions = require(path.join(root, 'content/questions/questions.js')).filter(Boolean);
 
 test('sameCmd: ترتیب پارامترها مهم نیست', () => {
   assert.ok(sameCmd('ip firewall filter add chain=input action=accept', 'ip firewall filter add action=accept chain=input'));
