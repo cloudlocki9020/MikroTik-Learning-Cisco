@@ -11,7 +11,7 @@ module.exports = [
     { title: 'افزودن پورت‌ها', text: 'پورت‌های LAN را عضو bridge کنید. پورت WAN (ether1) را عضو نکنید.', say: 'ether1 را به من نده، اینترنت است!', cmd: '/interface bridge port add bridge=bridge1 interface=ether2\n/interface bridge port add bridge=bridge1 interface=ether3', hop: ['b', 'r', 'a'] },
     { title: 'مشاهده‌ی جدول MAC', text: 'با host print می‌بینید هر MAC پشت کدام پورت است. اگر مقصد ناشناس باشد، بسته به همه‌ی پورت‌ها Flood می‌شود.', say: 'PC-3 پشت ether3 است.', cmd: '/interface bridge host print', hop: ['c', 'r', 'a'] }
   ],
-  quiz: [{ q: 'Bridge در کدام لایه کار می‌کند؟', options: ['لایه ۲', 'لایه ۳', 'لایه ۷'], answer: 0, why: 'Bridge بر پایه‌ی MAC و در لایه Data Link کار می‌کند.' }] },
+  quiz: [{ q: 'Bridge در کدام لایه کار می‌کند؟', options: ['لایه ۲', 'لایه ۳', 'لایه ۷'], answer: 0, why: 'Bridge بر پایه‌ی MAC و در لایه Data Link کار می‌کند.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["Bridge و سوئیچینگ", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «Bridge و سوئیچینگ» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 6, slug: 'static-routing', title: 'مسیریابی ایستا', level: 'MTCNA · بخش ۶',
   summary: 'به روتر بگوییم بسته‌ی هر شبکه را از کدام همسایه عبور دهد.',
@@ -21,7 +21,7 @@ module.exports = [
     { title: 'مسیر ایستا', text: 'برای رسیدن به LAN-B باید R1 بداند gateway بعدی R2 است.', say: 'برای ۱۰.۰.۲.۰/۲۴ برو سراغ R2.', cmd: '/ip route add dst-address=10.0.2.0/24 gateway=10.0.12.2', hop: ['a', 'r1', 'r2', 'b'] },
     { title: 'مسیر پیش‌فرض', text: 'مسیر 0.0.0.0/0 یعنی «هر چیزی که نمی‌شناسی را به این gateway بده».', say: 'نمی‌دانم کجاست؟ بفرست به ISP!', cmd: '/ip route add dst-address=0.0.0.0/0 gateway=192.168.1.1', hop: ['b', 'r2', 'r1', 'a'] }
   ],
-  quiz: [{ q: 'مسیر 0.0.0.0/0 چیست؟', options: ['مسیر پیش‌فرض', 'آدرس broadcast', 'آدرس loopback'], answer: 0, why: 'همه‌ی مقصدهای ناشناخته را به یک gateway می‌فرستد.' }] },
+  quiz: [{ q: 'مسیر 0.0.0.0/0 چیست؟', options: ['مسیر پیش‌فرض', 'آدرس broadcast', 'آدرس loopback'], answer: 0, why: 'همه‌ی مقصدهای ناشناخته را به یک gateway می‌فرستد.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["مسیریابی ایستا", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «مسیریابی ایستا» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 7, slug: 'queue-qos', title: 'مدیریت پهنای‌باند (Queue)', level: 'MTCNA · بخش ۷',
   summary: 'سرعت هر کاربر را محدود کنیم تا یک نفر کل اینترنت را نبلعد.',
@@ -31,7 +31,7 @@ module.exports = [
     { title: 'محدودیت کل شبکه', text: 'با target روی کل LAN می‌توانید سقف کل را بگذارید. ترتیب صف‌ها مهم است؛ اولین تطابق اعمال می‌شود.', say: 'ظرفیت لوله محدود است.', cmd: '/queue simple add name=all target=192.168.10.0/24 max-limit=20M/50M', hop: ['b', 'r', 'i'] },
     { title: 'Burst', text: 'Burst اجازه می‌دهد چند ثانیه سرعت بیشتر بگیرید؛ برای باز شدن سریع صفحات وب عالی است.', say: 'یک نفس تند، بعد آرام!', cmd: '/queue simple set user1 burst-limit=4M/10M burst-threshold=1M/3M burst-time=10s/10s', hop: ['i', 'r', 'b'] }
   ],
-  quiz: [{ q: 'در max-limit=2M/5M عدد اول چیست؟', options: ['دانلود', 'آپلود', 'پینگ'], answer: 1, why: 'در RouterOS ابتدا آپلود (target-upload) و سپس دانلود می‌آید.' }] },
+  quiz: [{ q: 'در max-limit=2M/5M عدد اول چیست؟', options: ['دانلود', 'آپلود', 'پینگ'], answer: 1, why: 'در RouterOS ابتدا آپلود (target-upload) و سپس دانلود می‌آید.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["مدیریت پهنای‌باند (Queue)", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «مدیریت پهنای‌باند (Queue)» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] },
 
 { order: 8, slug: 'wireless', title: 'وایرلس و امنیت Wi-Fi', level: 'MTCNA · بخش ۸',
   summary: 'یک شبکه‌ی بی‌سیم امن بسازیم: SSID، باند، کانال و رمزنگاری.',
@@ -41,5 +41,5 @@ module.exports = [
     { title: 'امنیت WPA2', text: 'یک security profile با WPA2-PSK بسازید و به رادیو وصل کنید. هرگز شبکه‌ی باز نگذارید.', say: 'رمز لازم است، بدون رمز ورود ممنوع!', cmd: '/interface wireless security-profiles add name=sec authentication-types=wpa2-psk wpa2-pre-shared-key="رمز-قوی-۱۲۳"\n/interface wireless set wlan1 security-profile=sec', hop: ['a', 'r'] },
     { title: 'بررسی کلاینت‌ها', text: 'در registration table سیگنال (dBm) هر کلاینت را ببینید. مقدار نزدیک‌تر به صفر، مثلاً -50، بهتر از -80 است.', say: 'سیگنال موبایل -۵۵ است. عالی!', cmd: '/interface wireless registration-table print', hop: ['a', 'r', 'i'] }
   ],
-  quiz: [{ q: 'کدام سیگنال بهتر است؟', options: ['-50 dBm', '-80 dBm', 'هر دو یکی‌اند'], answer: 0, why: 'هرچه عدد به صفر نزدیک‌تر باشد سیگنال قوی‌تر است.' }] }
+  quiz: [{ q: 'کدام سیگنال بهتر است؟', options: ['-50 dBm', '-80 dBm', 'هر دو یکی‌اند'], answer: 0, why: 'هرچه عدد به صفر نزدیک‌تر باشد سیگنال قوی‌تر است.' }, { q: "کدام گزینه موضوع اصلی این درس را درست توصیف می‌کند؟", options: ["وایرلس و امنیت Wi-Fi", "به تنظیمات سرعت اینترفیس مربوط است", "فقط در روترهای خانگی استفاده می‌شود"], answer: 0, why: "این درس روی «وایرلس و امنیت Wi-Fi» تمرکز دارد؛ گزینه‌های دیگر به موضوعات این درس ربطی ندارند." }] }
 ];
