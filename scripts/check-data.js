@@ -16,9 +16,7 @@ const load = re => fs.readdirSync(root).filter(f => re.test(f)).sort().flatMap(f
 const scenarios = load(/^scenarios\d*\.js$/), questions = require(path.join(root, 'questions.js')); // questions.js همه‌ی فایل‌های questionsN را در خود جمع می‌کند
 
 // تطابق مستقل از ترتیب، همان تابع lab.js
-const labSrc = fs.readFileSync(path.join(root, 'public/lab.js'), 'utf8');
-const _lab = eval('(()=>{' + labSrc.slice(labSrc.indexOf('const cmdToks'), labSrc.indexOf('const labDone')) + ';return { sameCmd, cmdToks }})()');
-const sameCmd = _lab.sameCmd, cmdToks = _lab.cmdToks;
+const { sameCmd, cmdToks } = require(path.join(root, 'public/cmd.js'));
 
 section('سؤال‌ها');
 ok(Object.keys(questions).length === questions.length, 'آرایه‌ی سؤال‌ها خانه‌ی خالی دارد');
