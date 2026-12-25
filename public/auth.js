@@ -16,8 +16,8 @@ function streakNow() {
   const a = jget('streak', {});
   return a.last === tehranDay() || a.last === tehranDay(Date.now() - 864e5) ? (a.streak || 0) : 0;
 }
-async function pushScore(slug, n) {
-  if (tok()) fetch('/api/score', { method: 'POST', headers: hdr(), body: JSON.stringify({ slug, stars: n }) }).catch(() => {});
+async function pushScore(slug, n, extra) {
+  if (tok()) fetch('/api/score', { method: 'POST', headers: hdr(), body: JSON.stringify({ slug, stars: n, ...(extra || {}) }) }).catch(() => {});
 }
 async function refreshMe() {
   const el = document.getElementById('me');
