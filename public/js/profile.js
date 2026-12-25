@@ -27,7 +27,7 @@ async function profilePage() {
   <div><b>${p.exam.attempts || 0}</b><span>دفعات آزمون</span></div>
   ${TRACKS.filter(t => t.id !== 'core').map(t => `<div><b>${p.exam[t.id] ? p.exam[t.id].best + '٪' : '—'}</b><span>آزمون ${t.t}</span></div>`).join('')}
   <div><b>🔥 ${streakNow()}</b><span>روز پیاپی</span></div></div>
-  <h2>درس‌ها</h2><div class="chips">${p.ls.map(l => `<a class="pchip ${p.dn.includes(l.slug) ? 'ok' : ''}" href="#/${l.slug}">${p.dn.includes(l.slug) ? '✓' : '○'} ${l.title}</a>`).join('')}</div>
+  <h2>درس‌ها</h2><div class="chips">${p.ls.map(l => `<a class="pchip ${p.dn.includes(l.slug) ? 'ok' : ''}" href="#/${l.slug}">${p.dn.includes(l.slug) ? '✓' : '○'} ${esc(l.title)}</a>`).join('')}</div>
   <h2>ماموریت‌ها</h2><div class="chips">${p.ms.map(s => `<a class="pchip ${p.stars[s.slug] ? 'ok' : ''}" href="#/lab/${s.slug}">${s.icon} ${s.title} ${'⭐'.repeat(p.stars[s.slug] || 0)}</a>`).join('')}</div>
   <p style="margin-top:26px"><a class="btn" href="#/cert">🎓 گواهی پایان دوره</a></p>`;
 }

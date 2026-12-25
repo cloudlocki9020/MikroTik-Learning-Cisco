@@ -24,9 +24,9 @@ async function labHome() {
     app.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('on', b.dataset.st === F.st));
     app.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === F.cat));
     const list = filterMissions(ss, F, sc, catOf), nextM = !F.q && F.st !== 'done' ? list.find(m => !sc[m.slug]) : null;
-    document.getElementById('labnext').innerHTML = nextM ? `<a class="continue" href="#/lab/${nextM.slug}"><span class="cico">${nextM.icon}</span><span class="cbody"><small>ماموریت پیشنهادی</small><b>${esc(nextM.title)}</b><em>${nextM.n ? nextM.n + ' مرحله · ' + missionLen(nextM.n) : ''}</em></span><span class="go">شروع ←</span></a>` : '';
+    document.getElementById('labnext').innerHTML = nextM ? `<a class="continue" href="#/lab/${nextM.slug}"><span class="cico">${esc(nextM.icon)}</span><span class="cbody"><small>ماموریت پیشنهادی</small><b>${esc(nextM.title)}</b><em>${nextM.n ? nextM.n + ' مرحله · ' + missionLen(nextM.n) : ''}</em></span><span class="go">شروع ←</span></a>` : '';
     document.getElementById('labcount').textContent = list.length === ss.length ? '' : `${list.length} ماموریت پیدا شد`;
-    document.getElementById('labgrid').innerHTML = list.length ? list.map(m => `<a class="mcard ${sc[m.slug] ? 'done' : ''}" style="--c:${colorOf(m)}" href="#/lab/${m.slug}"><span class="mico">${m.icon}</span><span class="mbody"><b>${esc(m.title)}</b><small>${m.n ? m.n + ' مرحله · ' + missionLen(m.n) : esc(catOf(m).t)}</small><em>${esc(m.story)}</em></span><span class="mstar" title="${sc[m.slug] ? sc[m.slug] + ' ستاره' : 'هنوز انجام نشده'}">${sc[m.slug] ? '⭐'.repeat(sc[m.slug]) : '○'}</span></a>`).join('')
+    document.getElementById('labgrid').innerHTML = list.length ? list.map(m => `<a class="mcard ${sc[m.slug] ? 'done' : ''}" style="--c:${colorOf(m)}" href="#/lab/${m.slug}"><span class="mico">${esc(m.icon)}</span><span class="mbody"><b>${esc(m.title)}</b><small>${m.n ? m.n + ' مرحله · ' + missionLen(m.n) : esc(catOf(m).t)}</small><em>${esc(m.story)}</em></span><span class="mstar" title="${sc[m.slug] ? sc[m.slug] + ' ستاره' : 'هنوز انجام نشده'}">${sc[m.slug] ? '⭐'.repeat(sc[m.slug]) : '○'}</span></a>`).join('')
       : '<div class="empty">ماموریتی با این فیلتر پیدا نشد. <button class="copy" id="labreset">پاک کردن فیلترها</button></div>';
     const rs = document.getElementById('labreset'); if (rs) rs.onclick = () => { F.q = ''; F.st = 'all'; F.cat = 'all'; document.getElementById('lq').value = ''; save(); draw(); };
   };
@@ -98,7 +98,7 @@ async function labRun(slug) {
       return `<g class="tag"><rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="24" rx="12" fill="#fff" stroke="#0f2a43" stroke-width="2.5"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2a43" direction="ltr">${t.text}</text></g>`;
     }).join('');
     const fin = i >= S.steps.length, st3 = pen === 0 ? 3 : pen <= 3 ? 2 : 1;
-    app.innerHTML = `<a href="#/lab">← آزمایشگاه</a><h1>${S.icon} ${S.title}</h1>
+    app.innerHTML = `<a href="#/lab">← آزمایشگاه</a><h1>${esc(S.icon)} ${esc(S.title)}</h1>
     <div class="bar"><i style="width:${i / S.steps.length * 100}%"></i></div>
     <div class="stage"><svg viewBox="0 0 640 330" role="img" aria-label="نقشه‌ی شبکه">${GRID}${lines}${S.nodes.map(n => labDev(n, on.has(n.id), fresh.includes(n.id))).join('')}${tags}</svg></div>
     <div class="bubble" role="status" aria-live="polite">🐙 ${say}</div>

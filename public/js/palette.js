@@ -22,7 +22,7 @@ function openPalette() {
   const q = el.querySelector('#pal-q'), list = el.querySelector('#pal-list');
   const close = () => { el.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.focus) prev.focus(); };
   const draw = () => {
-    list.innerHTML = res.length ? res.map((r, i) => `<li id="pal-o${i}" role="option" aria-selected="${i === sel}" class="${i === sel ? 'on' : ''}" data-i="${i}"><span class="pi">${r.icon}</span><span><b>${esc(r.t)}</b><small>${esc(r.sub)}</small></span></li>`).join('') : '<li class="pal-empty">نتیجه‌ای پیدا نشد</li>';
+    list.innerHTML = res.length ? res.map((r, i) => `<li id="pal-o${i}" role="option" aria-selected="${i === sel}" class="${i === sel ? 'on' : ''}" data-i="${i}"><span class="pi">${esc(r.icon)}</span><span><b>${esc(r.t)}</b><small>${esc(r.sub)}</small></span></li>`).join('') : '<li class="pal-empty">نتیجه‌ای پیدا نشد</li>';
     q.setAttribute('aria-activedescendant', res.length ? 'pal-o' + sel : '');
     const on = list.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   };

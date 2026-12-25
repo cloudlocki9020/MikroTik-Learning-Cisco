@@ -245,7 +245,7 @@ async function lesson(slug) {
   const passed = new Set();
   const draw = () => {
     const s = L.steps[i], n = L.steps.length;
-    app.innerHTML = `<a class="back" href="#/">→ مسیر یادگیری</a><h1>${L.title}</h1><p class="lead">${L.summary}</p>
+    app.innerHTML = `<a class="back" href="#/">→ مسیر یادگیری</a><h1>${esc(L.title)}</h1><p class="lead">${esc(L.summary)}</p>
     <div class="split"><div class="col-scene"><div class="stage">${scene(L.scene, s.hop)}</div><div class="bubble">🐙 ${s.say}</div></div>
     <div class="col-steps"><div class="bar" aria-label="پیشرفت درس"><i style="width:${(i + 1) / n * 100}%"></i></div>
     ${L.steps.map((x, k) => `<div class="stp ${k === i ? 'on' : ''} ${k < i ? 'past' : ''}"><button class="stpbtn" data-k="${k}"><span class="dot">${k < i ? '✓' : k + 1}</span>${x.title}</button>
